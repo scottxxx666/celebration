@@ -334,7 +334,7 @@ export class GameScene extends Phaser.Scene {
     const timingSpeed =
       (songMs >= OBSTACLE_TIMING_SWITCH_MS ? OBSTACLE_TIMING_SPEED : this.player.speed) *
       section.speedMult;
-    this.spawner.update(songMs, this.player.speed * section.speedMult, delta, timingSpeed);
+    this.spawner.update(songMs, this.player.speed * section.speedMult, delta, timingSpeed, section.scatter);
 
     // Trails — afterimages stamped from this frame's positions and run-cycle frames
     const sources = this.trailSources;
@@ -400,7 +400,7 @@ export class GameScene extends Phaser.Scene {
     }
 
     for (const obs of this.spawner.obstacles) {
-      if (this.player.overlaps(obs)) {
+      if (!obs.scatter && this.player.overlaps(obs)) {
         this.startCaught();
         return;
       }

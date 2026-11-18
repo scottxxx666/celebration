@@ -1,6 +1,7 @@
 import { GAME_WIDTH, PLAYER_X, MIN_SPEED, ROW_HEIGHT, PLAYER_HH, TRACK_BEAT_MS, OBSTACLE_HITBOX_SCALE } from '../config/gameConfig.js';
 import { WAVES } from '../config/waves.js';
 import { OBSTACLE_SPRITES } from '../config/obstacleSprites.js';
+import { hasPassedPlayer, scatterPose } from '../obstacleScatter.js';
 import { rowLayout, addShadow, styleShadow, styleSilhouette, fitSpriteScale } from '../rowLayout.js';
 
 // Deterministic sprite pick for wave `wi`, obstacle index `oi` — avoids
@@ -44,7 +45,7 @@ const MAX_TRAVEL_MS = ((GAME_WIDTH + MAX_HW - PLAYER_X) / MIN_SPEED) * 1000;
 export class ObstacleSpawner {
   constructor(scene, waves = WAVES) {
     this.scene = scene;
-    this.obstacles = []; // live { rect, shadow, sprite, x, y, hw, hh, artHw, depth } — hw/hh are the collision AABB
+    this.obstacles = []; // live { rect, shadow, sprite, x, y, hw, hh, artHw, depth, seed, scatter } — hw/hh are the collision AABB
     this.reveal = null; // lights-out dark beats: 'shadows' | 'silhouettes' | null (sections.js lightsOut.reveal)
 
     // Authored waves flattened once into arrival order, sprite/hitbox resolved
@@ -54,6 +55,7 @@ export class ObstacleSpawner {
       wave.obstacles.forEach((obs, oi) => {
         const sprite = spriteFor(wi, oi);
         this.pending.push({
+          seed: this.pending.length + 1,
           arrivalMs: obstacleArrivalMs(wave, obs),
           row: obs.row,
           hw: sprite ? sprite.hw : FALLBACK_HW,
@@ -67,8 +69,9 @@ export class ObstacleSpawner {
   }
 
   // songMs: song time from the Conductor; speed: actual scroll speed;
-  // timingSpeed: assumed speed for on-beat spawn timing
-  update(songMs, speed, delta, timingSpeed) {
+  // timingSpeed: assumed speed for on-beat spawn timing; scatter: the section's
+  // `scatter` flag (obstacles already past the player burst apart)
+  update(songMs, speed, delta, timingSpeed, scatter = false) {
     // Spawn everything due within the lookahead window (wider obstacles are
     // due slightly earlier than narrower ones with the same arrival, so the
     // window is scanned rather than just the head)
@@ -88,15 +91,39 @@ export class ObstacleSpawner {
     for (let i = this.obstacles.length - 1; i >= 0; i--) {
       const obs = this.obstacles[i];
       obs.x -= dx;
-      obs.rect.setX(obs.sprite ? obs.x - obs.artHw : obs.x);
-      obs.shadow.setX(obs.x);
+      if (scatter && !obs.scatter && hasPassedPlayer(obs.x, obs.hw)) this._startScatter(obs, songMs);
+      let gone = false;
+      if (obs.scatter) {
+        const pose = scatterPose(songMs - obs.scatter.startMs, obs.seed);
+        obs.rect.setPosition(obs.x + obs.scatter.cx + pose.dx, obs.scatter.cy + pose.dy).setRotation(pose.rotation).setAlpha(pose.alpha);
+        obs.shadow.setX(obs.x);
+        gone = pose.alpha <= 0;
+      } else {
+        obs.rect.setX(obs.sprite ? obs.x - obs.artHw : obs.x);
+        obs.shadow.setX(obs.x);
+      }
       styleShadow(obs.shadow, obs.depth, this.reveal === 'shadows', SHADOW_ALPHA);
+      if (obs.scatter) obs.shadow.setAlpha(obs.rect.alpha);
       styleSilhouette(obs.rect, this.reveal === 'silhouettes');
-      if (obs.x + obs.artHw < 0) {
+      if (gone || obs.x + obs.artHw < 0) {
         obs.rect.destroy();
         obs.shadow.destroy();
         this.obstacles.splice(i, 1);
       }
+    }
+  }
+
+  // Re-origin the art to its centre (so rotation pivots there) without moving it:
+  // cx is the centre's offset from obs.x, cy its y; the burst offsets are added on top.
+  _startScatter(obs, songMs) {
+    const { rect } = obs;
+    if (obs.sprite) {
+      const cx = rect.displayWidth / 2 - obs.artHw;
+      const cy = rect.y - rect.displayHeight / 2;
+      rect.setOrigin(0.5, 0.5);
+      obs.scatter = { startMs: songMs, cx, cy };
+    } else {
+      obs.scatter = { startMs: songMs, cx: 0, cy: rect.y };
     }
   }
 
@@ -111,7 +138,7 @@ export class ObstacleSpawner {
     }
   }
 
-  _spawn({ row, hw, sprite }) {
+  _spawn({ row, hw, sprite, seed }) {
     const { y, scale, depth } = rowLayout(row);
     const x = GAME_WIDTH + hw;
     // Base-anchored: the bottom edge sits on the row's feet line (same line as
@@ -136,7 +163,7 @@ export class ObstacleSpawner {
     }
     // Collision is narrower than the art (OBSTACLE_HITBOX_SCALE), centred on
     // the same x; `artHw` keeps the full width for art placement and culling.
-    this.obstacles.push({ rect, shadow, sprite, x, y, hw: hw * OBSTACLE_HITBOX_SCALE, hh: COLLISION_HH, artHw: hw, depth });
+    this.obstacles.push({ rect, shadow, sprite, x, y, hw: hw * OBSTACLE_HITBOX_SCALE, hh: COLLISION_HH, artHw: hw, depth, seed, scatter: null });
   }
 
   destroyAll() {

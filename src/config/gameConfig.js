@@ -254,6 +254,22 @@ export const JITTER_PX = 6;              // shake offset (per axis) at the kick 
 export const JITTER_DECAY_MS = 220;       // linear decay of the shake after each kick
 export const JITTER_REROLL_MS = 30;       // the shake offset is re-rolled this often
 
+// Obstacle scatter — during scatter sections an obstacle that has fully passed the player bursts
+// apart like a backup dancer (src/obstacleScatter.js): it flies off on its own deterministic
+// velocity, falls under gravity, spins and fades out. Displacement + rotation only; obstacles
+// not yet past the player are untouched, and a scattering one never collides.
+export const SCATTER_PASS_MARGIN_PX = 20;  // an obstacle counts as passed once its hitbox is this far left of the player's hitbox
+export const SCATTER_SPEED_X_MIN = 150;    // horizontal launch speed, px/s (direction left/right rolled per obstacle)
+export const SCATTER_SPEED_X_MAX = 450;
+export const SCATTER_SPEED_Y_MIN = 250;    // upward launch speed, px/s
+export const SCATTER_SPEED_Y_MAX = 600;
+export const SCATTER_GRAVITY = 900;        // downward acceleration, px/s^2 (0 = straight-line drift)
+export const SCATTER_SPIN_MIN_DEG = 120;   // spin rate, deg/s (direction rolled per obstacle)
+export const SCATTER_SPIN_MAX_DEG = 480;
+export const SCATTER_DELAY_JITTER_MS = 250; // each obstacle waits 0..this after passing before it bursts (staggers the wave)
+export const SCATTER_LIFE_MS = 1400;        // time from the burst to fully faded and removed
+export const SCATTER_FADE_FRACTION = 0.4;   // last fraction of SCATTER_LIFE_MS spent fading out (0..1)
+
 // Camera zoom pump — during zoomPush sections the zoom rises to 1 + amount in the last
 // ZOOM_PUSH_IN_FRACTION of each cycle (peaking on the beat), then eases back out (src/cameraPush.js).
 // Purely visual, gated on section.zoomPush / song time.
