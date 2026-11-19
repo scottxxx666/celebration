@@ -258,7 +258,7 @@ export const JITTER_REROLL_MS = 30;       // the shake offset is re-rolled this 
 // apart like a backup dancer (src/obstacleScatter.js): it flies off on its own deterministic
 // velocity, falls under gravity, spins and fades out. Displacement + rotation only; obstacles
 // not yet past the player are untouched, and a scattering one never collides.
-export const SCATTER_PASS_MARGIN_PX = 20;  // an obstacle counts as passed once its hitbox is this far left of the player's hitbox
+export const SCATTER_PASS_MARGIN_PX = 0;  // an obstacle counts as passed once its hitbox is this far left of the player's hitbox
 export const SCATTER_SPEED_X_MIN = 150;    // horizontal launch speed, px/s (direction left/right rolled per obstacle)
 export const SCATTER_SPEED_X_MAX = 450;
 export const SCATTER_SPEED_Y_MIN = 250;    // upward launch speed, px/s
