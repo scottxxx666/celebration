@@ -10,6 +10,13 @@
 // hitbox around its centre.
 export const OBSTACLE_SPRITES = [
   {
+    key: 'obs-kazuha-dance',
+    file: 'assets/sprites/obstacles/kazuha-dance.png',
+    hh: 62, // cropped at the camisole hem (no jeans), so the head is large
+            // for the height
+    hw: 56, // ~0.9 aspect, arms and splayed hands out wide
+  },
+  {
     key: 'obs-chaewon-flamingo',
     file: 'assets/sprites/obstacles/chaewon-flamingo.png',
     hh: 70, // logical half-height at front-row scale; drives the uniform
