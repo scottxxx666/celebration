@@ -4,7 +4,7 @@ import { SCENERY_THEMES } from '../config/sceneryThemes.js';
 import { stageThemeNames } from '../config/stages.js';
 import { OBSTACLE_SPRITES } from '../config/obstacleSprites.js';
 import { PLAYER_FRAMES, ENEMY_FRAMES } from '../config/runFrames.js';
-import { STATION_IMAGE, CAUGHT_IMAGE } from '../config/gameConfig.js';
+import { STATION_IMAGE, CAUGHT_IMAGE, PLANET_IMAGE } from '../config/gameConfig.js';
 import { FONT_FACES, FONT_DIR } from '../config/fonts.js';
 import { hasChosenLanguage } from '../i18n.js';
 import { getStartMs } from '../songTime.js';
@@ -39,6 +39,7 @@ export class BootScene extends Phaser.Scene {
     }
 
     this.load.image(STATION_IMAGE.key, STATION_IMAGE.file);
+    this.load.image(PLANET_IMAGE.key, PLANET_IMAGE.file);
     this.load.image(CAUGHT_IMAGE.key, CAUGHT_IMAGE.file);
     for (const icon of SHARE_ICONS) {
       this.load.svg(icon.key, icon.file, { width: SHARE_ICON_TEXTURE_PX, height: SHARE_ICON_TEXTURE_PX });

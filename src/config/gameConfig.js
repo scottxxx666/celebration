@@ -446,11 +446,14 @@ export const SHARE_URL = 'https://github.com/scottxxx666/celebration';
 // Planet: a large pale moon that enters from the right once the camera effects are over (PLANET_START_MS = final_highlight2's
 // end) and then drifts left at the backdrop's own speed, so it reads as part of the background coming into view: the world
 // at speedMult 1 (OBSTACLE_TIMING_SPEED, like wallX) times SCENERY_PARALLAX. Frozen at WIN_MS by the win run-out. One
-// generated image drawn with ADD blending (black = transparent, so no cut-out is needed), placed in local coordinates and
+// preloaded image drawn with ADD blending (black = transparent, so no cut-out is needed), placed in local coordinates and
 // only moved per frame; position is pure song time (src/planetPose.js), so `?t=` seeks just work.
+export const PLANET_IMAGE = { key: 'planet-moon', file: 'assets/planet.png' }; // authored at 2x, RGB on pure black
+export const PLANET_SPHERE_FRACTION = 0.97;  // the sphere's diameter / the image's width, so PLANET_DIAMETER is the visible sphere
 export const PLANET_START_MS = 136451;
 export const PLANET_END_MS = WIN_MS;
-export const PLANET_DIAMETER = 180;           // logical px; the sky is 180 high (WALK_ZONE_TOP) and the ridges start near y 140
-export const PLANET_Y = 45;                   // centre y, so its bottom (135) stays above the ridge tops
+export const PLANET_DIAMETER = 360;           // logical px, twice the sky's height: only its lit lower-left part is ever on screen
+export const PLANET_Y = -40;                  // centre y: the top is cut off by the screen, the bottom (140) stays above the ridge tops (~y 140)
+export const PLANET_ANGLE = -90;              // the art is lit from the upper left; turned so it is lit from the lower left and the unlit (transparent under ADD) side points to the top-right, off screen
 export const PLANET_DRIFT_PX_PER_S = OBSTACLE_TIMING_SPEED * SCENERY_PARALLAX;
 export const PLANET_DEPTH = -9.7;             // above the scenery strips (-10 .. -9.85), below SpinBikes (-9.5) and the dim (-6)
