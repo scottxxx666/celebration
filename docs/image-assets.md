@@ -92,7 +92,7 @@ sprites of different builds don't get distorted to a common box.
 Opaque sources (white backdrop) are cut out first with local rembg, e.g.
 `uv run --with "rembg[cpu]" --with pillow python -c "from rembg import remove; ..."`
 (downloads a ~1 GB model once), checked on a dark backdrop, then prepped as
-above (`chaewon_girl.png` → `chaewon-girl.png`; the low-res original was first redrawn sharper with `codex exec --skip-git-repo-check --sandbox workspace-write -i ref.png < prompt.txt`, asking for the same girl/outfit/pose on plain white). `spriteFor`'s `SPRITE_WAVE_STRIDE`
+above (`chaewon_girl.png` → `chaewon-girl.png`, with `--brightness 0.85` since the bright photo glared on the dark road; the low-res original was first redrawn sharper with `codex exec --skip-git-repo-check --sandbox workspace-write -i ref.png < prompt.txt`, asking for the same girl/outfit/pose on plain white). `spriteFor`'s `SPRITE_WAVE_STRIDE`
 must stay 1 mod the sprite count or the wave index stops varying the pick.
 
 Tip: once a character looks right, save it in ChatGPT as a reference image and

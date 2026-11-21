@@ -19,7 +19,8 @@ sprite scales consistently in `ObstacleSpawner.js` (see `OBSTACLE_SPRITES` in
   3. resize with LANCZOS so the output height == --height, keeping aspect
      (width follows); default 280 = 2x the tallest logical obstacle height
      (140, the wall sprite, docs/image-assets.md)
-  4. save as PNG with optimize=True
+  4. optionally darken with --brightness (RGB multiply, alpha untouched)
+  5. save as PNG with optimize=True
 
 Needs pillow (pip3 install --user pillow).
 """
@@ -46,6 +47,9 @@ def main():
                                   'public/assets/sprites/obstacles/<slug>.png)')
     ap.add_argument('--height', type=int, default=DEFAULT_HEIGHT,
                     help=f'output height in px (default {DEFAULT_HEIGHT})')
+    ap.add_argument('--brightness', type=float, default=1.0,
+                    help='multiply RGB by this (<1 darkens a too-bright '
+                         'photo cutout; alpha untouched; default 1.0)')
     args = ap.parse_args()
 
     src = Image.open(args.image).convert('RGBA')
@@ -62,6 +66,11 @@ def main():
     scale = args.height / cropped.height
     out_w = round(cropped.width * scale)
     out = cropped.resize((out_w, args.height), Image.LANCZOS)
+
+    if args.brightness != 1.0:
+        r, g, b, a = out.split()
+        lut = [min(255, round(v * args.brightness)) for v in range(256)]
+        out = Image.merge('RGBA', (r.point(lut), g.point(lut), b.point(lut), a))
 
     dest = args.out or f'public/assets/sprites/obstacles/{slugify(args.image)}.png'
     os.makedirs(os.path.dirname(dest) or '.', exist_ok=True)
