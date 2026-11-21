@@ -10,6 +10,13 @@
 // hitbox around its centre.
 export const OBSTACLE_SPRITES = [
   {
+    key: 'obs-eunchae-pizza',
+    file: 'assets/sprites/obstacles/eunchae-pizza.png',
+    hh: 66,
+    hw: 40, // 0.6 aspect: pepperoni-pizza costume, crust sticking out at the
+            // shoulders
+  },
+  {
     key: 'obs-kazuha-dance',
     file: 'assets/sprites/obstacles/kazuha-dance.png',
     hh: 62, // cropped at the camisole hem (no jeans), so the head is large
