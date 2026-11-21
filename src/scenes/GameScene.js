@@ -9,6 +9,7 @@ import { stageAt, stageBlend } from '../config/stages.js';
 import { SpinBikes } from '../objects/SpinBikes.js';
 import { WallBreak } from '../objects/WallBreak.js';
 import { StationBuilding } from '../objects/StationBuilding.js';
+import { Planet } from '../objects/Planet.js';
 import { wallShake } from '../wallBreak.js';
 import { runOutX, runOutDone } from '../winRunOut.js';
 import { addFullscreenButton } from '../objects/FullscreenButton.js';
@@ -156,6 +157,7 @@ export class GameScene extends Phaser.Scene {
     this.disco = new DiscoLights(this);
     this.wallBreak = new WallBreak(this);
     this.station = new StationBuilding(this);
+    this.planet = new Planet(this);
 
     // Speed + song-time readout (debug HUD) — above all gameplay depths
     this.speedText = this.add.text(10, 10, '', { fontSize: '14px', color: '#ffffff' }).setDepth(10);
@@ -320,6 +322,7 @@ export class GameScene extends Phaser.Scene {
     this.scenery.scroll(worldDx);
     this.spinBikes.update(section, songMs, worldDx);
     this.station.update(songMs);
+    this.planet.update(songMs);
     // The runner smashes through the wall: a one-shot white flash covers the stage's hard cut
     if (this.wallBreak.update(songMs, worldDx, this.player.row)) {
       this.strobeOverlay.setAlpha(Math.max(this.strobeOverlay.alpha, WALL_FLASH_ALPHA));

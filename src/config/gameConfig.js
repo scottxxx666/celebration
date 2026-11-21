@@ -442,3 +442,15 @@ export const STATION_CANOPY_OVERHANG = 28;   // canopy slab sticks out this far 
 
 // Link appended to every shared score (placeholder until the game has its own page)
 export const SHARE_URL = 'https://github.com/scottxxx666/celebration';
+
+// Planet: a large pale moon that enters from the right once the camera effects are over (PLANET_START_MS = final_highlight2's
+// end) and then drifts left at the backdrop's own speed, so it reads as part of the background coming into view: the world
+// at speedMult 1 (OBSTACLE_TIMING_SPEED, like wallX) times SCENERY_PARALLAX. Frozen at WIN_MS by the win run-out. One
+// generated image drawn with ADD blending (black = transparent, so no cut-out is needed), placed in local coordinates and
+// only moved per frame; position is pure song time (src/planetPose.js), so `?t=` seeks just work.
+export const PLANET_START_MS = 136451;
+export const PLANET_END_MS = WIN_MS;
+export const PLANET_DIAMETER = 180;           // logical px; the sky is 180 high (WALK_ZONE_TOP) and the ridges start near y 140
+export const PLANET_Y = 45;                   // centre y, so its bottom (135) stays above the ridge tops
+export const PLANET_DRIFT_PX_PER_S = OBSTACLE_TIMING_SPEED * SCENERY_PARALLAX;
+export const PLANET_DEPTH = -9.7;             // above the scenery strips (-10 .. -9.85), below SpinBikes (-9.5) and the dim (-6)
