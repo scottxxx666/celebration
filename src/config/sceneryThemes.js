@@ -65,10 +65,10 @@ export const SCENERY_THEMES = {
     ],
   },
   space: {
-    // procedural starfield over a blue-grey cracked-rock road with scattered rocks cropped from a supplied still (tools/gen-space-assets.py, placeholder art)
+    // supplied violet starfield, "Panoramic Violet Starfield Horizon" (source trimmed 34 px off the bottom, prepped with tools/prep-scenery-image.py --offset 400, no --horizon fade so the glow meets the road in a hard horizon) over a blue-grey cracked-rock road with scattered rocks cropped from a supplied still (road: tools/gen-space-assets.py, placeholder art)
     road: { key: 'road-space', file: 'assets/bg/road-space.png' },
     scenery: { key: 'scenery-space', file: 'assets/bg/scenery-space.png' },
-    sky: 0x0b0a12,
+    sky: 0x04030b,
     ground: 0x36484e,
   },
   // crowd silhouettes only: the concert's sky/road/ground and crowd over a fully transparent
