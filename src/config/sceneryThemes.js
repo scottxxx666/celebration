@@ -71,6 +71,13 @@ export const SCENERY_THEMES = {
     sky: 0x04030b,
     ground: 0x4c4b5a,
   },
+  planet: {
+    // the stage after space, to the end of the song: same violet-bedrock road, with a violet sky over a low ridge/rock silhouette horizon ("Violet Alien Night Horizon", AI art, prepped with tools/prep-scenery-image.py scenery --offset 90 --horizon 0x2d2834 so the ridges stay in the crop and the base fades into the road's top row)
+    road: { key: 'road-space', file: 'assets/bg/road-space.png' },
+    scenery: { key: 'scenery-planet', file: 'assets/bg/scenery-planet.png' },
+    sky: 0x07060d,
+    ground: 0x4c4b5a,
+  },
   // crowd silhouettes only: the concert's sky/road/ground and crowd over a fully transparent
   // scenery strip (no stage art, glow or pulse); used for the windows around the concert stage
   crowdOnly: {
