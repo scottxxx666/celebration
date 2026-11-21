@@ -65,11 +65,11 @@ export const SCENERY_THEMES = {
     ],
   },
   space: {
-    // supplied violet starfield, "Panoramic Violet Starfield Horizon" (source trimmed 34 px off the bottom, prepped with tools/prep-scenery-image.py --offset 400, no --horizon fade so the glow meets the road in a hard horizon) over a blue-grey cracked-rock road with scattered rocks cropped from a supplied still (road: tools/gen-space-assets.py, placeholder art)
+    // supplied violet starfield, "Panoramic Violet Starfield Horizon" (source trimmed 34 px off the bottom, prepped with tools/prep-scenery-image.py --offset 400, no --horizon fade so the glow meets the road in a hard horizon) over the supplied "Moonlit Violet Bedrock Slab" road (violet-grey bedrock with a few long cracks that fall on the lane boundaries, no painted lane dashes; prepped with tools/prep-scenery-image.py road; tools/gen-space-assets.py still makes the starfield and the older procedural road)
     road: { key: 'road-space', file: 'assets/bg/road-space.png' },
     scenery: { key: 'scenery-space', file: 'assets/bg/scenery-space.png' },
     sky: 0x04030b,
-    ground: 0x36484e,
+    ground: 0x4c4b5a,
   },
   // crowd silhouettes only: the concert's sky/road/ground and crowd over a fully transparent
   // scenery strip (no stage art, glow or pulse); used for the windows around the concert stage
