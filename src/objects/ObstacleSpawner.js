@@ -8,11 +8,15 @@ import { rowLayout, addShadow, styleShadow, styleSilhouette, fitSpriteScale } fr
 // repeating the previous obstacle's sprite within the same wave (when
 // there's more than one to choose from) so consecutive obstacles read as
 // different characters.
+// Must stay 1 mod OBSTACLE_SPRITES.length (a multiple of it makes the index
+// ignore the wave, so only the first few sprites ever show): 8 for 7 sprites.
+const SPRITE_WAVE_STRIDE = 8;
+
 export function spriteFor(wi, oi) {
   if (OBSTACLE_SPRITES.length === 0) return null;
-  const index = (wi * 7 + oi) % OBSTACLE_SPRITES.length;
+  const index = (wi * SPRITE_WAVE_STRIDE + oi) % OBSTACLE_SPRITES.length;
   if (oi > 0 && OBSTACLE_SPRITES.length >= 2) {
-    const prevIndex = (wi * 7 + oi - 1) % OBSTACLE_SPRITES.length;
+    const prevIndex = (wi * SPRITE_WAVE_STRIDE + oi - 1) % OBSTACLE_SPRITES.length;
     if (index === prevIndex) {
       return OBSTACLE_SPRITES[(index + 1) % OBSTACLE_SPRITES.length];
     }

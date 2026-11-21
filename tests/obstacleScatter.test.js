@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { hasPassedPlayer, scatterPose } from '../src/obstacleScatter.js';
 import { SECTIONS } from '../src/config/sections.js';
 import { snapToTrackBeat } from '../src/Conductor.js';
-import { PLAYER_X, PLAYER_HW, SCATTER_DELAY_JITTER_MS, SCATTER_LIFE_MS } from '../src/config/gameConfig.js';
+import { PLAYER_X, PLAYER_HW, SCATTER_PASS_MARGIN_PX, SCATTER_DELAY_JITTER_MS, SCATTER_LIFE_MS } from '../src/config/gameConfig.js';
 
 const END = SCATTER_DELAY_JITTER_MS + SCATTER_LIFE_MS;
 
@@ -49,7 +49,8 @@ test('an obstacle has passed only when clearly left of the player', () => {
   const playerLeft = PLAYER_X - PLAYER_HW;
   assert.equal(hasPassedPlayer(PLAYER_X + 200, hw), false);
   assert.equal(hasPassedPlayer(PLAYER_X, hw), false);
-  assert.equal(hasPassedPlayer(playerLeft - hw, hw), false); // touching, no margin
-  assert.equal(hasPassedPlayer(playerLeft - hw - 5, hw), false); // inside the margin
+  const edge = playerLeft - hw - SCATTER_PASS_MARGIN_PX; // obstacle centre where it just touches the margin line
+  assert.equal(hasPassedPlayer(edge, hw), false); // exactly on the line
+  assert.equal(hasPassedPlayer(edge - 1, hw), true); // just past it
   assert.equal(hasPassedPlayer(playerLeft - hw - 100, hw), true);
 });

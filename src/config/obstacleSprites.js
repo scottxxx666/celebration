@@ -50,4 +50,10 @@ export const OBSTACLE_SPRITES = [
             // full-body sprites or it reads as thin and tall
     hw: 31, // widest at the scarf/shoulders
   },
+  {
+    key: 'obs-chaewon-girl',
+    file: 'assets/sprites/obstacles/chaewon-girl.png',
+    hh: 70,
+    hw: 32, // ~0.45 aspect, widest at the sleeves
+  },
 ];
