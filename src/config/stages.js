@@ -7,7 +7,7 @@
 // WALL_BREAK_MS (the runner smashes through the wall at the end of desert; its white flash covers the cut),
 // 59931 / 86235 = crowd-only windows, 9 beats before the concert starts / ends (STAGE_FADE_BEATS fade + the rest held),
 // 65511 = just before highlight2 (65909), crossfades in,
-// 89822 = blackout start (change hidden in the dark), 123697 = final_highlight start.
+// 89822 = blackout start (change hidden in the dark) into space, 123697 = final_highlight start (back to night).
 export const STAGES = [
   { name: 'stage1', startMs: 0, theme: 'suburb' },
   { name: 'stage2', startMs: 27251, theme: 'suburbDay' },
@@ -16,8 +16,8 @@ export const STAGES = [
   { name: 'stage5a', startMs: 63518, theme: 'crowdOnly' },
   { name: 'stage5', startMs: 65511, theme: 'concert' },
   { name: 'stage5b', startMs: 78663, theme: 'crowdOnly', cut: true },
-  { name: 'stage6', startMs: 89822, theme: 'night' },
-  // { name: 'stage7', startMs: 123697, theme: 'night' },
+  { name: 'stage6', startMs: 89822, theme: 'space' },
+  { name: 'stage7', startMs: 123697, theme: 'night' },
 ];
 
 // Last stage whose startMs <= songMs; negative songMs (latency at run start) is stage 1.

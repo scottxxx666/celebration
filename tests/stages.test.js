@@ -109,7 +109,7 @@ test('stageBlend: a cut stage is fully on its theme from startMs, never mid-fade
 test('crowdOnly windows surround the concert stage', () => {
   const names = STAGES.map(s => s.theme);
   const i = names.indexOf('concert');
-  assert.deepEqual(names.slice(i - 2, i + 3), ['underground', 'crowdOnly', 'concert', 'crowdOnly', 'night']);
+  assert.deepEqual(names.slice(i - 2, i + 3), ['underground', 'crowdOnly', 'concert', 'crowdOnly', 'space']);
   assert.equal(SCENERY_THEMES.crowdOnly.crowd, SCENERY_THEMES.concert.crowd);
   assert.equal(SCENERY_THEMES.crowdOnly.road.key, SCENERY_THEMES.concert.road.key);
   assert.equal(SCENERY_THEMES.crowdOnly.pulse, undefined);

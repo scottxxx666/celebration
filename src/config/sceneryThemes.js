@@ -64,6 +64,13 @@ export const SCENERY_THEMES = {
       { key: 'scenery-concert-glow-wall', file: 'assets/bg/scenery-concert-glow-wall.png', group: 'wall' },
     ],
   },
+  space: {
+    // procedural starfield over a blue-grey cracked-rock road with scattered rocks cropped from a supplied still (tools/gen-space-assets.py, placeholder art)
+    road: { key: 'road-space', file: 'assets/bg/road-space.png' },
+    scenery: { key: 'scenery-space', file: 'assets/bg/scenery-space.png' },
+    sky: 0x0b0a12,
+    ground: 0x36484e,
+  },
   // crowd silhouettes only: the concert's sky/road/ground and crowd over a fully transparent
   // scenery strip (no stage art, glow or pulse); used for the windows around the concert stage
   crowdOnly: {
