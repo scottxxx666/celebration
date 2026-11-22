@@ -10,6 +10,13 @@
 // hitbox around its centre.
 export const OBSTACLE_SPRITES = [
   {
+    key: 'obs-kazuha-princess',
+    file: 'assets/sprites/obstacles/kazuha-princess.png',
+    hh: 70,
+    hw: 52, // ~0.75 aspect: mermaid-princess costume, one hand in her long
+            // hair, bow on the head
+  },
+  {
     key: 'obs-eunchae-princess',
     file: 'assets/sprites/obstacles/eunchae-princess.png',
     hh: 70,
