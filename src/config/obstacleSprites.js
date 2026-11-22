@@ -10,6 +10,13 @@
 // hitbox around its centre.
 export const OBSTACLE_SPRITES = [
   {
+    key: 'obs-eunchae-princess',
+    file: 'assets/sprites/obstacles/eunchae-princess.png',
+    hh: 70,
+    hw: 31, // ~0.44 aspect: tall, narrow light-blue princess gown, one arm
+            // out to each side
+  },
+  {
     key: 'obs-eunchae-mama',
     file: 'assets/sprites/obstacles/eunchae-mama.png',
     hh: 56, // low-angle selfie, so squat and wide rather than standing height
