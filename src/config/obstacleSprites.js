@@ -10,6 +10,13 @@
 // hitbox around its centre.
 export const OBSTACLE_SPRITES = [
   {
+    key: 'obs-princess-trio',
+    file: 'assets/sprites/obstacles/princess-trio.png',
+    hh: 56, // wide group shot, squat like princess-group
+    hw: 101, // ~1.8 aspect: Ariel, Belle and Rapunzel crouched together
+             // (image 11 of the Instagram post)
+  },
+  {
     key: 'obs-chaewon-princess',
     file: 'assets/sprites/obstacles/chaewon-princess.png',
     hh: 70,
