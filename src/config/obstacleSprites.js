@@ -10,6 +10,12 @@
 // hitbox around its centre.
 export const OBSTACLE_SPRITES = [
   {
+    key: 'obs-eunchae-mama',
+    file: 'assets/sprites/obstacles/eunchae-mama.png',
+    hh: 56, // low-angle selfie, so squat and wide rather than standing height
+    hw: 80, // ~1.43 aspect: a gold trophy held out on each side
+  },
+  {
     key: 'obs-eunchae-pizza',
     file: 'assets/sprites/obstacles/eunchae-pizza.png',
     hh: 70,

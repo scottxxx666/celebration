@@ -9,8 +9,8 @@ import { rowLayout, addShadow, styleShadow, styleSilhouette, fitSpriteScale } fr
 // there's more than one to choose from) so consecutive obstacles read as
 // different characters.
 // Must stay 1 mod OBSTACLE_SPRITES.length (a multiple of it makes the index
-// ignore the wave, so only the first few sprites ever show): 10 for 9 sprites.
-const SPRITE_WAVE_STRIDE = 10;
+// ignore the wave, so only the first few sprites ever show): 11 for 10 sprites.
+const SPRITE_WAVE_STRIDE = 11;
 
 export function spriteFor(wi, oi) {
   if (OBSTACLE_SPRITES.length === 0) return null;
