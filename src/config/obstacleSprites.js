@@ -10,6 +10,13 @@
 // hitbox around its centre.
 export const OBSTACLE_SPRITES = [
   {
+    key: 'obs-princess-group',
+    file: 'assets/sprites/obstacles/princess-group.png',
+    hh: 56, // wide group shot, so squat like eunchae-mama rather than standing height
+    hw: 98, // ~1.75 aspect: five princess costumes seated in a row (bottom
+            // panel of the Instagram post's image 1)
+  },
+  {
     key: 'obs-kazuha-princess',
     file: 'assets/sprites/obstacles/kazuha-princess.png',
     hh: 70,
