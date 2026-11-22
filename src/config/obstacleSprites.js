@@ -10,6 +10,13 @@
 // hitbox around its centre.
 export const OBSTACLE_SPRITES = [
   {
+    key: 'obs-chaewon-princess',
+    file: 'assets/sprites/obstacles/chaewon-princess.png',
+    hh: 70,
+    hw: 37, // ~0.53 aspect: yellow princess gown, tiara, red roses held out
+            // in front (image 1 of the Instagram post)
+  },
+  {
     key: 'obs-princess-group',
     file: 'assets/sprites/obstacles/princess-group.png',
     hh: 56, // wide group shot, so squat like eunchae-mama rather than standing height
