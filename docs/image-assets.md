@@ -444,8 +444,14 @@ frame is **one image of the whole row**, and two are stacked: `lower-*` (legs + 
 pick them from the same beat curves the code-drawn riders use.
 
 - **Sources:** `original_images/spinbike/*.jpg` (1248 x 832, pure blue `#0000FF` backdrop): `pedal-1`
-  (screen-right knee up), `pedal-3` (screen-left knee up), `grip-up`, `grip-nod`, `wave-centre`,
-  `wave-left`, `wave-right`, `wave-half-left`, `wave-half-right`. Original generic people, not the performers in the reference stage.
+  (screen-right knee up), `pedal-3` (screen-left knee up), `grip-up`, `grip-nod`, `wave-body` (arms up; only
+  the body is used), and `arms-left`, `arms-left-rider1`, `arms-right` (one arm reaching far out; only that arm is
+  used). Outfits and builds follow the reference stage's dancers, the faces are original.
+- **Wave** (`upper-wave-5` .. `upper-wave5`): both arms straight and parallel, swinging together while the torso
+  and head stay still, at the code-drawn riders' on-screen angle (`WAVE_DEG` at a full lean). The prep script
+  cuts each straight arm out of the `arms-*` photos, turns it about the shoulder and puts it behind the body,
+  because the image model bends the elbow of the arm beside the head. `upperFrame` picks the nearest angle
+  (`SPINBIKE_WAVE_STEPS` per unit of lean). To change the swing, edit the angle and rerun; no new photos needed.
 - **Prep:** `uv run --with pillow --with numpy python tools/prep-spinbike-frames.py` keys out the blue,
   grades (neutral night dimming + a faint cool rim, no coloured tint: violet made the skin look undead; hi-vis green and orange socks stay bright: the constants
   at the top) and lays the riders out at `BIKE_SPACING`. If spacing or `SPINBIKE_ROW_PAD` changes, change
@@ -455,22 +461,20 @@ pick them from the same beat curves the code-drawn riders use.
 
 ### Regenerating
 
-Made with the Antigravity CLI's `image-generator` subagent (Nano Banana; the CLI does not expose the
-version): `agy --mode accept-edits -p "<prompt>"`. Tell it never to run shell commands (headless mode
-denies them and aborts) and to report the saved path, then copy the file yourself.
+Made with Nano Banana 3 (`gemini-nano-banana-3`) through Vertex AI `generateContent` (location `global`), with the
+reference images sent inline. 429s are common: retry with growing pauses.
 
-1. Base image, with `docs/spin-bike-pose-guide/pedal-0.png` attached: "photo-real row of 5 original,
-   generic adult spin-class riders on identical black spin bikes; copy the guide's layout and pose exactly
-   but not its look; front view; flat pure blue #0000FF background; no blue in clothes or bikes, no glow;
-   soft neutral light from the upper left", then the riders left to right: woman, dark ponytail, neon-green
-   vest, black shorts, neon-orange socks / man, deep brown skin, white headband, orange top, black shorts,
-   lime knee socks / woman, blonde, purple headband, pink tank / man, wavy brown hair, white tee, grey
-   shorts / woman, black top bun, violet top, yellow shorts. No glow or coloured light in the photo: it
-   cannot be keyed cleanly, so the grade adds it.
-2. Every other frame is an **edit of the base image** plus its pose guide: "keep the same people, bikes
-   and pixel positions; change ONLY the pose: ...". This is what keeps the frames registered.
-   For the `wave-half-*` in-betweens attach `wave-centre`, the full side wave and the guide, and ask for the
-   exact halfway frame with each hand midway between its two positions.
+1. Base image (`pedal-1`): "photo-real row of 5 original adult spin-class riders on identical black spin bikes",
+   front view, flat pure blue #0000FF background, soft neutral light, no glow or coloured light (it cannot be
+   keyed cleanly, so the grade adds it). Left to right: man, auburn hair, neon-green top, black vest / woman, top
+   bun, white tank, sky-blue shorts, orange knee socks / heavy-set man, glasses, white headband and towel, coral
+   top, lime socks / woman, headphones round the neck, black tank, pink shorts / man, white sleeveless top, grey
+   shorts.
+2. Every other frame is an **edit of the base image**: "keep the same people, bikes and pixel positions; change
+   ONLY the pose: ...". This is what keeps the frames registered. For arms, paint flat beige bars over the photo
+   where the arms should go and ask the model to turn each bar into a real arm.
+3. In the `arms-*` photos the riders sit 36 px off centre (`ARM_PHOTO_SHIFT`), so the outer hand fits.
+   New people need new `SHOULDER_HALF` / `ARM_HALF` values.
 
 The guides were rendered from the code-drawn riders' pose functions; `overview.png` is a contact sheet.
 

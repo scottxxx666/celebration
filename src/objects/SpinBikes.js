@@ -154,7 +154,7 @@ export class SpinBikes {
     } else {
       this.left -= worldDx * SCENERY_PARALLAX;
     }
-    if (this.left !== null && this.left + BIKE_ROW_WIDTH < 0) {
+    if (this.left !== null && this.left + BIKE_ROW_WIDTH + SPINBIKE_ROW_PAD < 0) {
       this.left = null;
       this.finished = true;
     }

@@ -8,7 +8,7 @@ import {
   BIKE_NOD_DROP_PX, BIKE_NOD_HAIR_REST, BIKE_NOD_HAIR_FULL, BIKE_NOD_SQUASH,
   BIKE_FLOOR_Y, BIKE_SHOULDER_RISE, BIKE_SHOULDER_HALF, BIKE_HIP_HALF, BIKE_HIP_RISE, BIKE_SPLAY,
   BIKE_THIGH_LEN, BIKE_SHIN_LEN, BIKE_UPPER_ARM_LEN, BIKE_FOREARM_LEN, BIKE_PEDAL_RADIUS, BIKE_BAR_RISE, BIKE_BAR_HALF, BIKE_GRIP_LEN, BIKE_GRIP_FORESHORTEN,
-  BIKE_COUNT, BIKE_SPACING, BIKE_WIDTH, SPINBIKE_ROW_PAD,
+  BIKE_COUNT, BIKE_SPACING, BIKE_WIDTH, SPINBIKE_ROW_PAD, SPINBIKE_WAVE_STEPS_MAX,
 } from '../src/config/gameConfig.js';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -402,28 +402,34 @@ test('upperFrame: head down on the beat and up by mid-beat while gripping, whate
   }
 });
 
-test('upperFrame: waves right on even hits, left on odd, centred at rest', () => {
-  assert.equal(upperFrame(false, 0, armLean(0, BIKE_ARM_HIT_MS, BEAT)), 'upper-wave-right');
-  assert.equal(upperFrame(false, 0, armLean(1, BIKE_ARM_HIT_MS, BEAT)), 'upper-wave-left');
-  assert.equal(upperFrame(false, 0, armLean(-1, BIKE_ARM_HIT_MS, BEAT)), 'upper-wave-left');
-  for (const i of [0, 1]) assert.equal(upperFrame(false, 0, armLean(i, BEAT, BEAT)), 'upper-wave-centre');
+const waveStep = lean => Number(upperFrame(false, 0, lean).replace('upper-wave', ''));
+
+test('upperFrame: both arms go right on even hits, left on odd, straight up at rest', () => {
+  assert.equal(upperFrame(false, 0, armLean(0, BEAT, BEAT)), 'upper-wave0');
+  assert.equal(upperFrame(false, 0, -0.01), 'upper-wave0'); // no '-0'
+  for (const [hit, side] of [[-1, -1], [0, 1], [1, -1], [2, 1]]) {
+    assert.equal(waveStep(armLean(hit, BIKE_ARM_HIT_MS, BEAT)), side * SPINBIKE_WAVE_STEPS_MAX); // peaks on the overshoot frame
+  }
+  assert.equal(waveStep(99), SPINBIKE_WAVE_STEPS_MAX); // clamped to a drawn frame
+  assert.equal(waveStep(-99), -SPINBIKE_WAVE_STEPS_MAX);
 });
 
-test('upperFrame: the arms ease back through the halfway frame, one swing per hit', () => {
-  for (const [hit, side] of [[0, 'right'], [1, 'left']]) {
-    const seen = [];
-    for (let t = BIKE_ARM_HIT_MS; t <= BEAT; t++) { // from the hit pose to the next hit
-      const frame = upperFrame(false, 0, armLean(hit, t, BEAT));
-      if (seen.at(-1) !== frame) seen.push(frame);
+test('upperFrame: the arms ease back one drawn angle at a time', () => {
+  for (const hit of [0, 1]) {
+    let prev = waveStep(armLean(hit, BIKE_ARM_HIT_MS, BEAT));
+    for (let t = BIKE_ARM_HIT_MS; t <= BEAT; t++) {
+      const step = waveStep(armLean(hit, t, BEAT));
+      assert.ok(Math.abs(step) <= Math.abs(prev) && Math.abs(step - prev) <= 1, `${prev} -> ${step} @${t}`);
+      prev = step;
     }
-    assert.deepEqual(seen, [`upper-wave-${side}`, `upper-wave-half-${side}`, 'upper-wave-centre']);
+    assert.equal(prev, 0);
   }
 });
 
 test('every frame the riders can show is preloaded, exists, and matches the row layout at 2x', { skip: SPINBIKE_FRAMES.length === 0 && 'SPINBIKE_SPRITES is off' }, () => {
   const keys = new Set(SPINBIKE_FRAMES.map(f => f.key));
   for (let a = 0; a < 2 * Math.PI; a += 0.1) assert.ok(keys.has(spinBikeKey(lowerFrame(a))));
-  for (const grip of [true, false]) for (const dip of [0, 1]) for (const lean of [-1, -0.5, 0, 0.5, 1]) {
+  for (const grip of [true, false]) for (const dip of [0, 1]) for (let lean = -1.3; lean <= 1.3; lean += 0.05) {
     assert.ok(keys.has(spinBikeKey(upperFrame(grip, dip, lean))));
   }
   const heights = new Set();
