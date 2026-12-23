@@ -24,6 +24,7 @@ SOURCE_SIZE = (1248, 832)
 RIDER_X = [156, 390, 624, 858, 1092]  # each bike's centre
 RIDER_HALF = 108
 TOP, SPLIT, FLOOR = 330, 592, 815     # above the raised hands, just under the handlebar, under the floor bar
+TORSO_HALF, HANDS_Y, KNEE_Y = 45, 430, 640  # pink / violet clothes and hair sit only inside this box around each centre
 RAISED_SOLE, LEVEL_SOLE = 722, 748    # sole of the raised foot, and where it goes in the level frame
 
 # Output, 2x logical. SPACING and PAD mirror BIKE_SPACING and SPINBIKE_ROW_PAD in gameConfig.js.
@@ -31,12 +32,12 @@ SPACING = 300
 PAD = 72
 SCALE = 246 / 380                     # head-to-floor 380 px in the photos -> 123 logical px
 
-# Stage grade
-DESATURATE = 0.2
-STAGE_TINT = np.array([0.70, 0.62, 0.90])
+# Night grade: keep it near neutral, a coloured tint or a strong coloured rim makes the skin look undead on the grey street
+DESATURATE = 0.08
+NIGHT_TINT = np.array([0.76, 0.75, 0.78])
 HIVIS_GAIN = 0.92                     # hi-vis green / orange socks keep this much of their own colour
-RIM_COLOR = np.array([150, 95, 255])
-RIM_STRENGTH = 0.5
+RIM_COLOR = np.array([150, 160, 180])
+RIM_STRENGTH = 0.15
 
 
 def key_blue(rgb):
@@ -47,7 +48,18 @@ def key_blue(rgb):
     eroded = Image.fromarray((alpha * 255).astype('uint8')).filter(ImageFilter.MinFilter(5))
     spill = (np.asarray(eroded) < 250) | (rgb[..., 0] < 70)
     rgb[..., 2] = np.where(spill, np.minimum(rgb[..., 2], warm * 1.05), rgb[..., 2])
-    return rgb, alpha
+    return clean_limbs(rgb), alpha
+
+
+def clean_limbs(rgb):
+    """Take the backdrop's blue bounce off the arms, hands and lower legs, where it turns the skin purple."""
+    limbs = np.ones(rgb.shape[:2], bool)
+    for cx in RIDER_X:
+        limbs[HANDS_Y:KNEE_Y, cx - TORSO_HALF:cx + TORSO_HALF] = False
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    limit = np.where(r > g * 1.12, g * 0.88, g * 1.02)  # skin is warmer than the neutral shoes, socks and bike
+    rgb[..., 2] = np.where(limbs, np.minimum(b, limit), b)
+    return rgb
 
 
 def premultiplied(rgb, alpha):
@@ -81,9 +93,9 @@ def hivis_mask(rgb):
 
 
 def grade(rgb, alpha):
-    """Dim violet stage light with a soft rim from above; hi-vis kit keeps its colour."""
+    """Neutral night dimming with a faint cool rim from above; hi-vis kit keeps its colour."""
     lum = rgb.mean(-1, keepdims=True)
-    lit = (rgb * (1 - DESATURATE) + lum * DESATURATE) * STAGE_TINT
+    lit = (rgb * (1 - DESATURATE) + lum * DESATURATE) * NIGHT_TINT
     keep = hivis_mask(rgb)[..., None]
     lit = lit * (1 - keep) + rgb * HIVIS_GAIN * keep
     soft = np.asarray(Image.fromarray((alpha * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(4))) / 255

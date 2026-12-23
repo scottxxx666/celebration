@@ -447,7 +447,7 @@ pick them from the same beat curves the code-drawn riders use.
   (screen-right knee up), `pedal-3` (screen-left knee up), `grip-up`, `grip-nod`, `wave-centre`,
   `wave-left`, `wave-right`. Original generic people, not the performers in the reference stage.
 - **Prep:** `uv run --with pillow --with numpy python tools/prep-spinbike-frames.py` keys out the blue,
-  grades (dim violet light + half-strength rim; hi-vis green and orange socks stay bright: the constants
+  grades (neutral night dimming + a faint cool rim, no coloured tint: violet made the skin look undead; hi-vis green and orange socks stay bright: the constants
   at the top) and lays the riders out at `BIKE_SPACING`. If spacing or `SPINBIKE_ROW_PAD` changes, change
   `SPACING` / `PAD` there and rerun.
 - **Knees-level frame** (`lower-0`): the generator would not draw it, so the prep script builds it from
