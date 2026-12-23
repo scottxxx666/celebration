@@ -26,6 +26,8 @@ RIDER_X = [156, 390, 624, 858, 1092]  # each bike's centre
 RIDER_HALF = 108
 WAVE_HALF = 150                       # wide enough for a leaning hand; overlaps the neighbour, see only_rider
 TOP, SPLIT, FLOOR = 330, 592, 815     # above the raised hands, just under the handlebar, under the floor bar
+SINK = {'wave-left': 12, 'wave-half-left': 6, 'wave-half-right': 6, 'wave-right': 12}  # the body dips into each press
+SINK_FROM, SINK_TO = 490, 552         # shoulders to the top of the grips: the torso squashed by the dip, the bar stays put
 TORSO_HALF, HANDS_Y, HIP_Y, KNEE_Y = 60, 430, 570, 640  # head + torso box, then the shorts below it
 BLUISH_SHORTS = (1, 3)                # riders whose shorts (sky blue, pink) really have more blue than green
 RAISED_SOLE, LEVEL_SOLE = 722, 748    # sole of the raised foot, and where it goes in the level frame
@@ -69,6 +71,18 @@ def clean_limbs(rgb):
 
 def premultiplied(rgb, alpha):
     return Image.fromarray(np.dstack([rgb * alpha[..., None], alpha * 255]).clip(0, 255).astype('uint8'), 'RGBa')
+
+
+def sink_body(rgb, alpha, px):
+    """Everything above the chest `px` lower, with the torso down to the grips squashed to make room
+    (the generator would not lower the riders)."""
+    y = np.arange(len(rgb))
+    src = np.interp(y, [px, SINK_FROM + px, SINK_TO], [0, SINK_FROM, SINK_TO])
+    src[SINK_TO:] = y[SINK_TO:]
+    lo = src.astype(int)
+    hi, f = np.minimum(lo + 1, len(rgb) - 1), src - lo
+    mix = lambda a, w: a[lo] * (1 - w) + a[hi] * w
+    return mix(rgb, f[:, None, None]), mix(alpha, f[:, None])
 
 
 def level_legs(right_up, left_up):
@@ -151,7 +165,7 @@ def main():
         row_image(grade(rgb, alpha), alpha, TOP, SPLIT).save(OUT / f'upper-{name}.png', optimize=True)
 
     for i, name in enumerate(WAVE):
-        rgb, alpha = load(name)
+        rgb, alpha = sink_body(*load(name), SINK.get(name, 0))
         row_image(grade(rgb, alpha), alpha, TOP, SPLIT, wave=True).save(OUT / f'upper-wave{i - 2}.png', optimize=True)
 
 

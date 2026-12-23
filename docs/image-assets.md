@@ -447,11 +447,12 @@ pick them from the same beat curves the code-drawn riders use.
   (screen-right knee up), `pedal-3` (screen-left knee up), `grip-up`, `grip-nod`, `wave-left`, `wave-half-left`,
   `wave-centre`, `wave-half-right`, `wave-right`. Outfits and builds follow the reference stage's dancers, the
   faces are original.
-- **Wave** (`upper-wave-2` .. `upper-wave2`, left to right): **both hands sweep the same way together** while torso
-  and head stay still. At each side the outer arm leans further, so its hand is lower, and the arm by the head
-  crosses over it; the middle pose is a narrow V, so both hands travel about equally on each step. Palms to
-  the audience, fingers spread. `upperFrame` picks the nearest pose. Do not build the arms by rotating cut-outs
-  in code: tried, it looked wrong.
+- **Wave** (`upper-wave-2` .. `upper-wave2`, left to right): modelled on the reference stage's dancers. On each beat
+  **both straight arms press together** diagonally to one side and slightly toward the camera: the outer arm opens
+  to about 45 degrees, the inner one stays steep beside the head, both hands above the head; between beats both arms
+  are straight up. Palms to the audience, fingers spread. `upperFrame` picks the nearest pose. The generator would not
+  lower the riders, so the prep script dips the body into the press (`SINK`). Do not build the arms by rotating
+  cut-outs in code: tried, it looked wrong.
 - **Prep:** `uv run --with pillow --with numpy python tools/prep-spinbike-frames.py` keys out the blue,
   grades (neutral night dimming + a faint cool rim, no coloured tint: violet made the skin look undead; hi-vis green and orange socks stay bright: the constants
   at the top) and lays the riders out at `BIKE_SPACING`. If spacing or `SPINBIKE_ROW_PAD` changes, change
@@ -477,7 +478,8 @@ reference images sent inline. 429s are common: retry with growing pauses.
 3. If an outer hand does not fit, have the riders drawn 36 px off centre, then shift the photo back so the bikes
    sit on `RIDER_X`.
 
-The guides were rendered from the code-drawn riders' pose functions; `overview.png` is a contact sheet.
+The wave guides were stick figures (head, shoulders, arms in two colours, a dot per hand) drawn at each rider's pixel
+position and sent with `pedal-1`; the others were rendered from the code-drawn riders' pose functions; `overview.png` is a contact sheet.
 
 ## Station building
 

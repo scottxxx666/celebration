@@ -4,7 +4,7 @@ import { crankAngle, legIK, frontLeg, armPose, armLean, gripDip, headNod, gripAr
 import { existsSync, readFileSync } from 'node:fs';
 import { SPINBIKE_FRAMES, spinBikeKey } from '../src/config/spinBikeFrames.js';
 import {
-  GAME_WIDTH, ENEMY_CRUISE_SPEED, SCENERY_PARALLAX, BIKE_ARM_HIT_FRAC, BIKE_ARM_HOLD_FRAC, BIKE_ARM_REST_FRAC, BIKE_WAVE_HITS_PER_BEAT, BIKE_HAIR_LAG_MS, BIKE_ARM_RELAX, BIKE_ARM_FORWARD_DEG, BIKE_ARM_OVERSHOOT, BIKE_ARM_SETTLE_FRAC, BIKE_DIP_HIT_MS, BIKE_GRIP_HUNCH_PX,
+  GAME_WIDTH, ENEMY_CRUISE_SPEED, SCENERY_PARALLAX, BIKE_ARM_FORWARD_DEG, BIKE_DIP_HIT_MS, BIKE_GRIP_HUNCH_PX,
   BIKE_NOD_DROP_PX, BIKE_NOD_HAIR_REST, BIKE_NOD_HAIR_FULL, BIKE_NOD_SQUASH,
   BIKE_FLOOR_Y, BIKE_SHOULDER_RISE, BIKE_SHOULDER_HALF, BIKE_HIP_HALF, BIKE_HIP_RISE, BIKE_SPLAY,
   BIKE_THIGH_LEN, BIKE_SHIN_LEN, BIKE_UPPER_ARM_LEN, BIKE_FOREARM_LEN, BIKE_PEDAL_RADIUS, BIKE_BAR_RISE, BIKE_BAR_HALF, BIKE_GRIP_LEN, BIKE_GRIP_FORESHORTEN,
@@ -61,68 +61,17 @@ test('bikeRowStartX is GAME_WIDTH at the section start and decreases with time',
 });
 
 const BEAT = 398;
-const BIKE_ARM_HIT_MS = BIKE_ARM_HIT_FRAC * BEAT; // hit timing at one hit per beat
 const sh = { x: 100, y: 100 };
 
-test('arms reach the hit pose by BIKE_ARM_HIT_MS and hold it', () => {
-  const settleMs = BIKE_ARM_SETTLE_FRAC * BEAT;
-  const holdEnd = BIKE_ARM_HIT_MS + BIKE_ARM_HOLD_FRAC * BEAT - 1; // last ms of the hold
-  near(armLean(0, BIKE_ARM_HIT_MS, BEAT), 1 + BIKE_ARM_OVERSHOOT); // snap peaks past the hit pose
-  near(armLean(1, BIKE_ARM_HIT_MS, BEAT), -(1 + BIKE_ARM_OVERSHOOT));
-  near(armLean(0, BIKE_ARM_HIT_MS + settleMs, BEAT), 1); // sprung back
-  near(armLean(0, holdEnd, BEAT), 1); // still held
-  // it snaps: most of the way there within the first third of the hit window
-  assert.ok(armLean(0, BIKE_ARM_HIT_MS / 3, BEAT) > 0.5);
-  // pose at the hit is the same pose a little later in the hold
-  const a = armPose(sh, 0, BIKE_ARM_HIT_MS + settleMs, BEAT, 1, BIKE_UPPER_ARM_LEN, BIKE_FOREARM_LEN);
-  const b = armPose(sh, 0, holdEnd, BEAT, 1, BIKE_UPPER_ARM_LEN, BIKE_FOREARM_LEN);
-  near(a.hand.x, b.hand.x);
-  assert.ok(a.hand.x > sh.x + 5);
-});
-
-test('arm timings scale with the wave period', () => {
-  const TRACK_BEAT_MS = 60000 / 150.55;
-  for (const P of [TRACK_BEAT_MS, TRACK_BEAT_MS / BIKE_WAVE_HITS_PER_BEAT]) {
-    near(armLean(0, BIKE_ARM_HIT_FRAC * P, P), 1 + BIKE_ARM_OVERSHOOT);
-    assert.ok(armLean(0, BIKE_ARM_HIT_FRAC * P * 0.9, P) < 1 + BIKE_ARM_OVERSHOOT);
-    near(armLean(0, (BIKE_ARM_HIT_FRAC + BIKE_ARM_SETTLE_FRAC) * P, P), 1); // settled
-    near(armLean(0, (BIKE_ARM_HIT_FRAC + BIKE_ARM_HOLD_FRAC) * P - 1, P), 1); // still held
-    assert.ok(armLean(0, (BIKE_ARM_HIT_FRAC + BIKE_ARM_HOLD_FRAC) * P + 0.1 * P, P) < 1); // relaxing
-  }
-});
-
-test('overshoot: the peak exceeds the hit pose and settles to exactly 1 before the hold ends', () => {
-  assert.ok(BIKE_ARM_OVERSHOOT > 0);
-  assert.ok(BIKE_ARM_SETTLE_FRAC <= BIKE_ARM_HOLD_FRAC);
-  const TRACK_BEAT_MS = 60000 / 150.55;
-  for (const P of [TRACK_BEAT_MS, TRACK_BEAT_MS / BIKE_WAVE_HITS_PER_BEAT]) {
-    const peakT = BIKE_ARM_HIT_FRAC * P, doneT = (BIKE_ARM_HIT_FRAC + BIKE_ARM_SETTLE_FRAC) * P;
-    const holdEnd = (BIKE_ARM_HIT_FRAC + BIKE_ARM_HOLD_FRAC) * P;
-    assert.ok(armLean(0, peakT, P) > 1);
-    let prev = armLean(0, peakT, P);
-    for (let t = peakT; t < doneT; t += P / 200) { // settle is monotonic non-increasing
-      const lean = armLean(0, t, P);
-      assert.ok(lean <= prev + 1e-12 && lean >= 1 - 1e-12);
-      prev = lean;
-    }
-    for (let t = doneT; t <= holdEnd; t += P / 100) near(armLean(0, t, P), 1);
-  }
-});
-
-test('half-beat wave period: relax phase exists and the lean is continuous across hits, alternating sides', () => {
-  const P = 60000 / 150.55 / 2;
-  assert.ok(BIKE_ARM_HIT_FRAC + BIKE_ARM_HOLD_FRAC + BIKE_ARM_REST_FRAC < 1);
-  assert.ok(BIKE_HAIR_LAG_MS < P);
-  for (let i = -2; i < 4; i++) {
-    near(armLean(i, P, P), BIKE_ARM_RELAX * Math.sign(armLean(i, P / 2, P)));
-    near(armLean(i, P - 1e-6, P), armLean(i + 1, 0, P), 1e-6); // end of this hit == start of next (which then snaps the other way)
-    assert.equal(Math.sign(armLean(i, P / 2, P)), -Math.sign(armLean(i + 1, P / 2, P)));
-    let prev = armLean(i, 0, P);
-    for (let t = 1; t <= P; t++) {
-      const lean = armLean(i, t, P);
-      assert.ok(Math.abs(lean) <= 1 + BIKE_ARM_OVERSHOOT + 1e-9);
-      if (t > BIKE_ARM_HIT_FRAC * P) assert.ok(Math.abs(lean - prev) < 0.15, `${i}@${t}`);
-      prev = lean;
+test('the press lands on the hit, alternating sides, and the arms are straight up halfway to the next one', () => {
+  for (const P of [BEAT, BEAT / 2]) { // scales with the wave period
+    for (const [hit, dir] of [[-3, -1], [-2, 1], [-1, -1], [0, 1], [1, -1], [2, 1]]) {
+      near(armLean(hit, 0, P), dir);
+      near(armLean(hit, P / 2, P), 0);
+      near(armLean(hit, P, P), armLean(hit + 1, 0, P)); // continuous into the next hit
+      near(armLean(hit, P + 500, P), -dir); // clamped past the period
+      assert.equal(Math.sign(armLean(hit, P * 0.4, P)), dir);
+      assert.equal(Math.sign(armLean(hit, P * 0.6, P)), -dir);
     }
   }
 });
@@ -137,8 +86,6 @@ test('odd beats mirror even beats', () => {
       near(e.elbow.x - sh.x, -(o.elbow.x - sh.x), 1e-9);
     }
   }
-  assert.equal(Math.sign(armLean(-3, 200, BEAT)), -1); // negative (pre-first-beat) indices keep alternating
-  assert.equal(Math.sign(armLean(-2, 200, BEAT)), 1);
 });
 
 test('arms stay raised, lengths hold, and the lean is bounded and continuous', () => {
@@ -146,9 +93,8 @@ test('arms stay raised, lengths hold, and the lean is bounded and continuous', (
     let prev = null;
     for (let t = 0; t <= BEAT; t += 2) {
       const lean = armLean(beat, t, BEAT);
-      assert.ok(Number.isFinite(lean) && Math.abs(lean) <= 1 + BIKE_ARM_OVERSHOOT + 1e-9);
-      // no jumps except the snap at the very start of the beat
-      if (prev !== null && t > BIKE_ARM_HIT_MS) assert.ok(Math.abs(lean - prev) < 0.05, `${beat}@${t}`);
+      assert.ok(Number.isFinite(lean) && Math.abs(lean) <= 1 + 1e-9);
+      if (prev !== null) assert.ok(Math.abs(lean - prev) < 0.05, `${beat}@${t}`);
       prev = lean;
       for (const side of [-1, 1]) {
         const p = armPose(sh, beat, t, BEAT, side, BIKE_UPPER_ARM_LEN, BIKE_FOREARM_LEN);
@@ -159,13 +105,6 @@ test('arms stay raised, lengths hold, and the lean is bounded and continuous', (
       }
     }
   }
-});
-
-test('lean relaxes to BIKE_ARM_RELAX by the end of the beat and the next beat starts from its opposite', () => {
-  near(armLean(0, BEAT, BEAT), BIKE_ARM_RELAX);
-  near(armLean(1, 0, BEAT), BIKE_ARM_RELAX); // continuous with the previous beat's end; the snap then goes the other way
-  near(armLean(0, BEAT + 500, BEAT), BIKE_ARM_RELAX); // clamped past the beat
-  assert.ok(Number.isFinite(armLean(0, 100, 50))); // beat shorter than the hit+hold window
 });
 
 test('shade scales channels and clamps', () => {
@@ -254,7 +193,7 @@ test('both arms always have the same angle (parallel)', () => {
 test('wave-mode arms are always straight', () => {
   const shY = BIKE_FLOOR_Y - BIKE_SHOULDER_RISE;
   for (const beat of [0, 1]) {
-    for (const t of [0, 30, BIKE_ARM_HIT_MS, 200, 300, BEAT]) {
+    for (const t of [0, 30, 100, 200, 300, BEAT]) {
       for (const side of [-1, 1]) {
         const x = side * BIKE_SHOULDER_HALF;
         const p = armPose({ x, y: shY }, beat, t, BEAT, side, BIKE_UPPER_ARM_LEN, BIKE_FOREARM_LEN);
@@ -343,46 +282,23 @@ test('laggedBeat replays the beat late and falls back into the previous beat bef
 });
 
 test('wave arms swing toward the camera: shorter, lower, bigger fist at full lean', () => {
-  const full = armPose(sh, 0, BIKE_ARM_HIT_MS + BIKE_ARM_SETTLE_FRAC * BEAT, BEAT, 1, BIKE_UPPER_ARM_LEN, BIKE_FOREARM_LEN);
-  const rest = armPose(sh, 0, BEAT, BEAT, 1, BIKE_UPPER_ARM_LEN, BIKE_FOREARM_LEN);
+  const full = armPose(sh, 0, 0, BEAT, 1, BIKE_UPPER_ARM_LEN, BIKE_FOREARM_LEN);
+  const rest = armPose(sh, 0, BEAT / 2, BEAT, 1, BIKE_UPPER_ARM_LEN, BIKE_FOREARM_LEN);
   assert.ok(BIKE_ARM_FORWARD_DEG > 0);
   assert.ok(Math.hypot(full.hand.x - sh.x, full.hand.y - sh.y) < BIKE_UPPER_ARM_LEN + BIKE_FOREARM_LEN);
   assert.ok(full.hand.y > rest.hand.y);
   assert.ok(full.handScale > 1);
   assert.ok(full.hand.x > sh.x); // even hit swings toward screen-right
-  const odd = armPose(sh, 1, BIKE_ARM_HIT_MS + BIKE_ARM_SETTLE_FRAC * BEAT, BEAT, 1, BIKE_UPPER_ARM_LEN, BIKE_FOREARM_LEN);
+  const odd = armPose(sh, 1, 0, BEAT, 1, BIKE_UPPER_ARM_LEN, BIKE_FOREARM_LEN);
   assert.ok(odd.hand.x < sh.x); // odd hit toward screen-left
   near(odd.handScale, full.handScale, 1e-9); // fist size is symmetric
 });
 
-test('at rest the arm is straight up, full length, fist unscaled', () => {
-  const rest = armPose(sh, 0, BEAT, BEAT, 1, BIKE_UPPER_ARM_LEN, BIKE_FOREARM_LEN);
+test('halfway between hits the arm is straight up, full length, fist unscaled', () => {
+  const rest = armPose(sh, 0, BEAT / 2, BEAT, 1, BIKE_UPPER_ARM_LEN, BIKE_FOREARM_LEN);
   near(rest.hand.x, sh.x, 1e-9);
   near(sh.y - rest.hand.y, BIKE_UPPER_ARM_LEN + BIKE_FOREARM_LEN, 1e-9);
   near(rest.handScale, 1, 1e-9);
-});
-
-test('arms rest at the relaxed pose for the last BIKE_ARM_REST_FRAC of each period, relax is monotonic before it', () => {
-  assert.ok(BIKE_ARM_REST_FRAC > 0);
-  assert.ok(BIKE_ARM_HIT_FRAC + BIKE_ARM_HOLD_FRAC + BIKE_ARM_REST_FRAC < 1);
-  assert.ok(BIKE_ARM_SETTLE_FRAC <= BIKE_ARM_HOLD_FRAC);
-  for (const P of [BEAT, BEAT / 2]) {
-    for (const i of [0, 1, 2, -1]) {
-      const dir = Math.abs(i % 2) === 0 ? 1 : -1;
-      const restStart = (1 - BIKE_ARM_REST_FRAC) * P;
-      for (const f of [0, 0.01, 0.3, 0.5, 0.99, 1]) {
-        near(armLean(i, restStart + f * BIKE_ARM_REST_FRAC * P, P), dir * BIKE_ARM_RELAX);
-      }
-      near(armLean(i, restStart - 1e-6, P), dir * BIKE_ARM_RELAX, 1e-4); // relax lands on the rest pose, no jump
-      let prev = armLean(i, (BIKE_ARM_HIT_FRAC + BIKE_ARM_HOLD_FRAC) * P, P);
-      for (let t = (BIKE_ARM_HIT_FRAC + BIKE_ARM_HOLD_FRAC) * P; t <= restStart; t += P / 200) {
-        const lean = armLean(i, t, P);
-        assert.ok(dir * (prev - lean) >= -1e-9, `${i}@${t}`);
-        prev = lean;
-      }
-      near(armLean(i, P, P), armLean(i + 1, 0, P)); // rest value == next hit's start
-    }
-  }
 });
 
 test('lowerFrame: level, right knee up, level, left knee up over one crank turn; safe outside 0..2π', () => {
@@ -404,26 +320,25 @@ test('upperFrame: head down on the beat and up by mid-beat while gripping, whate
 
 const waveStep = lean => Number(upperFrame(false, 0, lean).replace('upper-wave', ''));
 
-test('upperFrame: both arms go right on even hits, left on odd, up at rest', () => {
-  assert.equal(upperFrame(false, 0, armLean(0, BEAT, BEAT)), 'upper-wave0');
+test('upperFrame: both arms go right on even hits, left on odd, up in between', () => {
+  assert.equal(upperFrame(false, 0, armLean(0, BEAT / 2, BEAT)), 'upper-wave0');
   assert.equal(upperFrame(false, 0, -0.01), 'upper-wave0'); // no '-0'
   for (const [hit, side] of [[-1, -1], [0, 1], [1, -1], [2, 1]]) {
-    assert.equal(waveStep(armLean(hit, BIKE_ARM_HIT_MS, BEAT)), side * SPINBIKE_WAVE_STEPS_MAX); // the snap reaches the outermost frame
+    assert.equal(waveStep(armLean(hit, 0, BEAT)), side * SPINBIKE_WAVE_STEPS_MAX);
   }
   assert.equal(waveStep(99), SPINBIKE_WAVE_STEPS_MAX); // clamped to a drawn frame
   assert.equal(waveStep(-99), -SPINBIKE_WAVE_STEPS_MAX);
 });
 
-test('upperFrame: the arms ease back one drawn pose at a time', () => {
-  for (const hit of [0, 1]) {
-    let prev = waveStep(armLean(hit, BIKE_ARM_HIT_MS, BEAT));
-    for (let t = BIKE_ARM_HIT_MS; t <= BEAT; t++) {
-      const step = waveStep(armLean(hit, t, BEAT));
-      assert.ok(Math.abs(step) <= Math.abs(prev) && Math.abs(step - prev) <= 1, `${prev} -> ${step} @${t}`);
-      prev = step;
-    }
-    assert.equal(prev, 0);
+test('upperFrame: every drawn pose shows in order between two hits, long enough to be seen', () => {
+  const shown = []; // [step, ms]
+  for (let t = 0; t < BEAT; t++) {
+    const step = waveStep(armLean(0, t, BEAT));
+    if (shown.at(-1)?.[0] === step) shown.at(-1)[1]++;
+    else shown.push([step, 1]);
   }
+  assert.deepEqual(shown.map(([step]) => step), [2, 1, 0, -1, -2]);
+  for (const [step, ms] of shown) assert.ok(ms >= 2 * 1000 / 60, `${step} shows for ${ms} ms`);
 });
 
 test('every frame the riders can show is preloaded, exists, and matches the row layout at 2x', { skip: SPINBIKE_FRAMES.length === 0 && 'SPINBIKE_SPRITES is off' }, () => {
