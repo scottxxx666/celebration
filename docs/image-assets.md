@@ -435,6 +435,43 @@ dusty, no road / people / vehicles. Prepped with
 (it printed `sky` 0x8f8973). Covered by `tests/tools/test_desert_assets.py`
 (road, the drawing, and the shipped PNG's size, seam and edge rows).
 
+## Spin-bike riders
+
+The background riders of the `bikes` sections (`src/objects/SpinBikes.js`) are photo frames when
+`SPINBIKE_SPRITES` is on; off, the code-drawn riders are used. All 5 riders move in unison, so each
+frame is **one image of the whole row**, and two are stacked: `lower-*` (legs + bike) and `upper-*`
+(torso, arms, handlebar), cut just under the handlebar. `lowerFrame`/`upperFrame` in `src/spinBikes.js`
+pick them from the same beat curves the code-drawn riders use.
+
+- **Sources:** `original_images/spinbike/*.jpg` (1248 x 832, pure blue `#0000FF` backdrop): `pedal-1`
+  (screen-right knee up), `pedal-3` (screen-left knee up), `grip-up`, `grip-nod`, `wave-centre`,
+  `wave-left`, `wave-right`. Original generic people, not the performers in the reference stage.
+- **Prep:** `uv run --with pillow --with numpy python tools/prep-spinbike-frames.py` keys out the blue,
+  grades (dim violet light + half-strength rim; hi-vis green and orange socks stay bright: the constants
+  at the top) and lays the riders out at `BIKE_SPACING`. If spacing or `SPINBIKE_ROW_PAD` changes, change
+  `SPACING` / `PAD` there and rerun.
+- **Knees-level frame** (`lower-0`): the generator would not draw it, so the prep script builds it from
+  the two raised legs, stretched down.
+
+### Regenerating
+
+Made with the Antigravity CLI's `image-generator` subagent (Nano Banana; the CLI does not expose the
+version): `agy --mode accept-edits -p "<prompt>"`. Tell it never to run shell commands (headless mode
+denies them and aborts) and to report the saved path, then copy the file yourself.
+
+1. Base image, with `docs/spin-bike-pose-guide/pedal-0.png` attached: "photo-real row of 5 original,
+   generic adult spin-class riders on identical black spin bikes; copy the guide's layout and pose exactly
+   but not its look; front view; flat pure blue #0000FF background; no blue in clothes or bikes, no glow;
+   soft neutral light from the upper left", then the riders left to right: woman, dark ponytail, neon-green
+   vest, black shorts, neon-orange socks / man, deep brown skin, white headband, orange top, black shorts,
+   lime knee socks / woman, blonde, purple headband, pink tank / man, wavy brown hair, white tee, grey
+   shorts / woman, black top bun, violet top, yellow shorts. No glow or coloured light in the photo: it
+   cannot be keyed cleanly, so the grade adds it.
+2. Every other frame is an **edit of the base image** plus its pose guide: "keep the same people, bikes
+   and pixel positions; change ONLY the pose: ...". This is what keeps the frames registered.
+
+The guides were rendered from the code-drawn riders' pose functions; `overview.png` is a contact sheet.
+
 ## Station building
 
 `public/assets/station-building.png` (1640x944 = 2x `STATION_WIDTH` x (`STATION_BOTTOM` - `WALL_LINE_TOP`)) is the

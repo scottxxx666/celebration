@@ -4,6 +4,7 @@ import { SCENERY_THEMES } from '../config/sceneryThemes.js';
 import { stageThemeNames } from '../config/stages.js';
 import { OBSTACLE_SPRITES } from '../config/obstacleSprites.js';
 import { PLAYER_FRAMES, ENEMY_FRAMES } from '../config/runFrames.js';
+import { SPINBIKE_FRAMES } from '../config/spinBikeFrames.js';
 import { STATION_IMAGE, CAUGHT_IMAGE, PLANET_IMAGE } from '../config/gameConfig.js';
 import { FONT_FACES, FONT_DIR } from '../config/fonts.js';
 import { hasChosenLanguage } from '../i18n.js';
@@ -48,6 +49,7 @@ export class BootScene extends Phaser.Scene {
     OBSTACLE_SPRITES.forEach(sprite => this.load.image(sprite.key, sprite.file));
     PLAYER_FRAMES.forEach(frame => this.load.image(frame.key, frame.file));
     ENEMY_FRAMES.forEach(frame => this.load.image(frame.key, frame.file));
+    SPINBIKE_FRAMES.forEach(frame => this.load.image(frame.key, frame.file));
   }
 
   create() {

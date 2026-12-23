@@ -326,6 +326,11 @@ export const CONFETTI_SIZE_MAX = 12;           // max strip width (px)
 export const BIKE_COUNT = 5;                 // riders in the row
 export const BIKE_SPACING = 150;             // px between rider centres (5 riders span ~660 px)
 export const BIKE_WIDTH = 60;                // px, one front-on rider's width (pads the row's ends)
+export const SPINBIKE_SPRITES = true;        // photo riders (config/spinBikeFrames.js); false = the code-drawn riders, which the look/pose constants below tune
+export const SPINBIKE_ROW_PAD = 36;          // px from the row image's edge to the outer riders' centres; keep in sync with PAD in tools/prep-spinbike-frames.py
+export const SPINBIKE_FLOOR_DROP = 2;        // px the photo bikes' floor bar sits below BIKE_FLOOR_Y
+export const SPINBIKE_NOD_FRAME_MIN = 0.5;   // photo riders show the bowed head while gripDip is at least this
+export const SPINBIKE_WAVE_FRAME_MIN = 0.5;  // photo riders show the side wave while |armLean| is above this
 export const BIKE_FLOOR_Y = WALK_ZONE_TOP - 8; // y of the bikes' floor line (just above the road)
 export const BIKE_DEPTH = -9.5;              // between the scenery strip (-10) and the disco dim (-6)
 export const BIKE_PEDAL_BEATS = 2;           // beats per crank revolution (all riders in unison)

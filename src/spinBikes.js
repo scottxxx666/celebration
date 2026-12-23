@@ -4,6 +4,7 @@ import {
   BIKE_ARM_HIT_UPPER_DEG, BIKE_ARM_FORWARD_DEG, BIKE_ARM_HAND_DEPTH_SCALE,
   BIKE_ARM_HIT_FRAC, BIKE_ARM_HOLD_FRAC, BIKE_ARM_REST_FRAC, BIKE_ARM_RELAX, BIKE_ARM_OVERSHOOT, BIKE_ARM_SETTLE_FRAC, BIKE_DIP_HIT_MS,
   BIKE_NOD_DROP_PX, BIKE_NOD_HAIR_REST, BIKE_NOD_HAIR_FULL, BIKE_NOD_EYES_HIDE, BIKE_NOD_SQUASH,
+  SPINBIKE_NOD_FRAME_MIN, SPINBIKE_WAVE_FRAME_MIN,
 } from './config/gameConfig.js';
 
 const TAU = Math.PI * 2;
@@ -15,6 +16,20 @@ export const BIKE_ROW_WIDTH = (BIKE_COUNT - 1) * BIKE_SPACING + BIKE_WIDTH;
 // Crank angle (radians, 0..2π) from the time into the pedal cycle; one turn per `periodMs`.
 export function crankAngle(phaseMs, periodMs) {
   return (phaseMs / periodMs) * TAU;
+}
+
+// Photo riders' legs-and-bike frame for a crank angle: a quarter turn each of knees level, screen-right knee
+// up, level, screen-left knee up. Front-on, both level quarters look the same, so they share 'lower-0'.
+export function lowerFrame(angle) {
+  const quarter = ((Math.floor(angle / TAU * 4) % 4) + 4) % 4;
+  return `lower-${quarter === 2 ? 0 : quarter}`;
+}
+
+// Photo riders' upper-body frame: the head-bang while gripping (`dip` from gripDip), else the wave (`lean` from armLean).
+export function upperFrame(grip, dip, lean) {
+  if (grip) return dip >= SPINBIKE_NOD_FRAME_MIN ? 'upper-grip-nod' : 'upper-grip-up';
+  if (Math.abs(lean) <= SPINBIKE_WAVE_FRAME_MIN) return 'upper-wave-centre';
+  return lean > 0 ? 'upper-wave-right' : 'upper-wave-left';
 }
 
 // Knee point of a two-bone leg from hip to foot, bending toward +x (forward) for bend = 1.

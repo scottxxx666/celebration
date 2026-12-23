@@ -1,6 +1,8 @@
 import {
   crankAngle, frontLeg, armPose, armLean, gripArm, gripDip, headNod, laggedBeat, shade, bikeRowStartX, BIKE_ROW_WIDTH,
+  lowerFrame, upperFrame,
 } from '../spinBikes.js';
+import { spinBikeKey } from '../config/spinBikeFrames.js';
 import {
   GAME_WIDTH, SCENERY_PARALLAX, BIKE_COUNT, BIKE_SPACING, BIKE_WIDTH, BIKE_FLOOR_Y, BIKE_DEPTH, BIKE_PEDAL_BEATS,
   BIKE_HIP_HALF, BIKE_SHOULDER_HALF, BIKE_PEDAL_RADIUS, BIKE_BAR_RISE, BIKE_BAR_HALF, BIKE_GRIP_LEN, BIKE_GRIP_FORESHORTEN, BIKE_HIP_RISE, BIKE_SHOULDER_RISE, BIKE_SPLAY,
@@ -8,6 +10,7 @@ import {
   BIKE_GRIP_HUNCH_PX, BIKE_NOD_HAIR_REST, BIKE_NOD_HAIR_FULL, BIKE_SHOULDER_BOB_PX, BIKE_HAIR_LAG_MS, BIKE_HAIR_SWING_PX, BIKE_WAVE_HITS_PER_BEAT,
   BIKE_FRAME_WIDTH, BIKE_RIM_ALPHA, BIKE_FRAME_COLOR, BIKE_SHOE_COLOR, BIKE_OUTLINE_COLOR, BIKE_RENDER_SCALE,
   BIKE_COLORS, BIKE_SKINS, BIKE_TOPS, BIKE_SHORTS, BIKE_HAIR,
+  SPINBIKE_SPRITES, SPINBIKE_ROW_PAD, SPINBIKE_FLOOR_DROP,
 } from '../config/gameConfig.js';
 
 const CRANK_FORWARD = 6;  // crank centre this far in front of the hips (toward the camera), sagittal plane
@@ -108,21 +111,31 @@ function crescent(pts, cx, cy, t0, t1, depth) {
   return outer.concat(inner.reverse());
 }
 
-// Background row of front-facing flat-shaded riders in workout clothes on dark stationary spin bikes,
-// seen from the audience, drawn each frame while visible. It drifts left with the scenery layer
+// Background row of front-facing riders in workout clothes on dark stationary spin bikes, seen from the
+// audience. With SPINBIKE_SPRITES they are photo frames: two stacked images of the whole row (legs + bike under
+// the upper body), swapped on the beat; otherwise flat-shaded figures drawn each frame. The row drifts left with the scenery layer
 // (SCENERY_PARALLAX of the world scroll). Pose is stateless from the beat grid; only the row's x is
 // accumulated (see bikeRowStartX for the first-frame estimate). All riders pedal and hit the beat in
-// unison, like a stage backup line. The riders are drawn with an invisible Graphics at BIKE_RENDER_SCALE x
+// unison, like a stage backup line. The code-drawn riders are drawn with an invisible Graphics at BIKE_RENDER_SCALE x
 // into a RenderTexture shown scaled back down, which smooths the edges.
 export class SpinBikes {
   constructor(scene, conductor) {
     this.conductor = conductor;
+    this.left = null;      // left x of the row while shown
+    this.finished = false; // drifted off the left; stays hidden until a non-bikes frame resets it
+    if (SPINBIKE_SPRITES) {
+      const layer = name => scene.add.image(0, BIKE_FLOOR_Y + SPINBIKE_FLOOR_DROP, spinBikeKey(name))
+        .setOrigin(0, 1).setScale(0.5).setDepth(BIKE_DEPTH).setVisible(false); // authored at 2x
+      this.lower = layer('lower-0');
+      this.upper = layer('upper-grip-up');
+      this.shown = [this.lower, this.upper];
+      return;
+    }
     this.gfx = scene.make.graphics({ add: false }).setScale(S).setPosition(S * STRIP_MARGIN, -S * STRIP_TOP);
     this.rt = scene.add.renderTexture(-STRIP_MARGIN, STRIP_TOP, S * (GAME_WIDTH + 2 * STRIP_MARGIN), S * STRIP_H)
       .setOrigin(0).setScale(1 / S).setDepth(BIKE_DEPTH).setVisible(false);
     scene.events.once('shutdown', () => this.gfx.destroy());
-    this.left = null;      // left x of the row while shown
-    this.finished = false; // drifted off the left; stays hidden until a non-bikes frame resets it
+    this.shown = [this.rt];
     this.riders = Array.from({ length: BIKE_COUNT }, (_, i) => ({
       accent: BIKE_COLORS[i % BIKE_COLORS.length],
       skin: BIKE_SKINS[i % BIKE_SKINS.length],
@@ -146,7 +159,7 @@ export class SpinBikes {
       this.finished = true;
     }
     if (this.left === null || this.left > GAME_WIDTH) {
-      this.rt.setVisible(false);
+      for (const part of this.shown) part.setVisible(false);
       return;
     }
 
@@ -161,6 +174,13 @@ export class SpinBikes {
     const sinceHit = conductor.phaseMs(1 / BIKE_WAVE_HITS_PER_BEAT);
     const waveMs = beatMs / BIKE_WAVE_HITS_PER_BEAT;
     this.dip = this.grip ? gripDip(sinceBeat, beatMs) : 0;
+    if (SPINBIKE_SPRITES) {
+      const x = this.left + BIKE_WIDTH / 2 - SPINBIKE_ROW_PAD;
+      const lean = armLean(waveIndex, sinceHit, waveMs);
+      this.lower.setTexture(spinBikeKey(lowerFrame(crank))).setX(x).setVisible(true);
+      this.upper.setTexture(spinBikeKey(upperFrame(this.grip, this.dip, lean))).setX(x).setVisible(true);
+      return;
+    }
     // hair replays the head / arm motion late: relative to the head it trails the nod, and swings with the lagged lean
     if (this.grip) {
       const lag = laggedBeat(beatIndex, sinceBeat, beatMs, BIKE_HAIR_LAG_MS);

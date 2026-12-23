@@ -1,12 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { crankAngle, legIK, frontLeg, armPose, armLean, gripDip, headNod, gripArm, laggedBeat, shade, bikeRowStartX } from '../src/spinBikes.js';
+import { crankAngle, legIK, frontLeg, armPose, armLean, gripDip, headNod, gripArm, laggedBeat, shade, bikeRowStartX, lowerFrame, upperFrame } from '../src/spinBikes.js';
+import { existsSync, readFileSync } from 'node:fs';
+import { SPINBIKE_FRAMES, spinBikeKey } from '../src/config/spinBikeFrames.js';
 import {
   GAME_WIDTH, ENEMY_CRUISE_SPEED, SCENERY_PARALLAX, BIKE_ARM_HIT_FRAC, BIKE_ARM_HOLD_FRAC, BIKE_ARM_REST_FRAC, BIKE_WAVE_HITS_PER_BEAT, BIKE_HAIR_LAG_MS, BIKE_ARM_RELAX, BIKE_ARM_FORWARD_DEG, BIKE_ARM_OVERSHOOT, BIKE_ARM_SETTLE_FRAC, BIKE_DIP_HIT_MS, BIKE_GRIP_HUNCH_PX,
   BIKE_NOD_DROP_PX, BIKE_NOD_HAIR_REST, BIKE_NOD_HAIR_FULL, BIKE_NOD_SQUASH,
   BIKE_FLOOR_Y, BIKE_SHOULDER_RISE, BIKE_SHOULDER_HALF, BIKE_HIP_HALF, BIKE_HIP_RISE, BIKE_SPLAY,
   BIKE_THIGH_LEN, BIKE_SHIN_LEN, BIKE_UPPER_ARM_LEN, BIKE_FOREARM_LEN, BIKE_PEDAL_RADIUS, BIKE_BAR_RISE, BIKE_BAR_HALF, BIKE_GRIP_LEN, BIKE_GRIP_FORESHORTEN,
-  BIKE_COUNT, BIKE_SPACING, BIKE_WIDTH,
+  BIKE_COUNT, BIKE_SPACING, BIKE_WIDTH, SPINBIKE_ROW_PAD,
 } from '../src/config/gameConfig.js';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -381,4 +383,45 @@ test('arms rest at the relaxed pose for the last BIKE_ARM_REST_FRAC of each peri
       near(armLean(i, P, P), armLean(i + 1, 0, P)); // rest value == next hit's start
     }
   }
+});
+
+test('lowerFrame: level, right knee up, level, left knee up over one crank turn; safe outside 0..2π', () => {
+  const quarter = Math.PI / 2;
+  assert.deepEqual([0, 1, 2, 3].map(q => lowerFrame((q + 0.5) * quarter)), ['lower-0', 'lower-1', 'lower-0', 'lower-3']);
+  assert.equal(lowerFrame(quarter), 'lower-1'); // boundaries belong to the next quarter
+  assert.equal(lowerFrame(2 * Math.PI), 'lower-0');
+  assert.equal(lowerFrame(-0.5 * quarter), 'lower-3'); // before the first downbeat
+  // 'lower-1' is the screen-left foot at the bottom, as in the code-drawn legs
+  assert.ok(legs(1.5 * quarter).l.foot.y > legs(1.5 * quarter).r.foot.y);
+});
+
+test('upperFrame: head down on the beat and up by mid-beat while gripping, whatever the lean', () => {
+  for (const lean of [-1, 0, 1]) {
+    assert.equal(upperFrame(true, gripDip(0, BEAT), lean), 'upper-grip-nod');
+    assert.equal(upperFrame(true, gripDip(BEAT / 2, BEAT), lean), 'upper-grip-up');
+  }
+});
+
+test('upperFrame: waves right on even hits, left on odd, centred at rest', () => {
+  assert.equal(upperFrame(false, 0, armLean(0, BIKE_ARM_HIT_MS, BEAT)), 'upper-wave-right');
+  assert.equal(upperFrame(false, 0, armLean(1, BIKE_ARM_HIT_MS, BEAT)), 'upper-wave-left');
+  assert.equal(upperFrame(false, 0, armLean(-1, BIKE_ARM_HIT_MS, BEAT)), 'upper-wave-left');
+  for (const i of [0, 1]) assert.equal(upperFrame(false, 0, armLean(i, BEAT, BEAT)), 'upper-wave-centre');
+});
+
+test('every frame the riders can show is preloaded, exists, and matches the row layout at 2x', { skip: SPINBIKE_FRAMES.length === 0 && 'SPINBIKE_SPRITES is off' }, () => {
+  const keys = new Set(SPINBIKE_FRAMES.map(f => f.key));
+  for (let a = 0; a < 2 * Math.PI; a += 0.1) assert.ok(keys.has(spinBikeKey(lowerFrame(a))));
+  for (const grip of [true, false]) for (const dip of [0, 1]) for (const lean of [-1, 0, 1]) {
+    assert.ok(keys.has(spinBikeKey(upperFrame(grip, dip, lean))));
+  }
+  const heights = new Set();
+  for (const { file } of SPINBIKE_FRAMES) {
+    const path = new URL(`../public/${file}`, import.meta.url);
+    assert.ok(existsSync(path), file);
+    const png = readFileSync(path);
+    assert.equal(png.readUInt32BE(16), 2 * ((BIKE_COUNT - 1) * BIKE_SPACING + 2 * SPINBIKE_ROW_PAD), file);
+    heights.add(png.readUInt32BE(20));
+  }
+  assert.equal(heights.size, 1); // both layers share one canvas, so they stay registered
 });
