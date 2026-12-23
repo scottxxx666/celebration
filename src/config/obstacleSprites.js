@@ -10,6 +10,13 @@
 // hitbox around its centre.
 export const OBSTACLE_SPRITES = [
   {
+    key: 'obs-sakura-shock',
+    file: 'assets/sprites/obstacles/sakura-shock.png',
+    hh: 60, // sitting on the floor, cut at the lap, so shorter than standing
+    hw: 54, // ~0.9 aspect: wide-eyed look up at the camera, knee out to the
+            // right (video frame, no legs below the lap)
+  },
+  {
     key: 'obs-princess-trio',
     file: 'assets/sprites/obstacles/princess-trio.png',
     hh: 56, // wide group shot, squat like princess-group
