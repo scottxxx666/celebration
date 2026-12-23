@@ -444,14 +444,14 @@ frame is **one image of the whole row**, and two are stacked: `lower-*` (legs + 
 pick them from the same beat curves the code-drawn riders use.
 
 - **Sources:** `original_images/spinbike/*.jpg` (1248 x 832, pure blue `#0000FF` backdrop): `pedal-1`
-  (screen-right knee up), `pedal-3` (screen-left knee up), `grip-up`, `grip-nod`, `wave-body` (arms up; only
-  the body is used), and `arms-left`, `arms-left-rider1`, `arms-right` (one arm reaching far out; only that arm is
-  used). Outfits and builds follow the reference stage's dancers, the faces are original.
-- **Wave** (`upper-wave-5` .. `upper-wave5`): both arms straight and parallel, swinging together while the torso
-  and head stay still, at the code-drawn riders' on-screen angle (`WAVE_DEG` at a full lean). The prep script
-  cuts each straight arm out of the `arms-*` photos, turns it about the shoulder and puts it behind the body,
-  because the image model bends the elbow of the arm beside the head. `upperFrame` picks the nearest angle
-  (`SPINBIKE_WAVE_STEPS` per unit of lean). To change the swing, edit the angle and rerun; no new photos needed.
+  (screen-right knee up), `pedal-3` (screen-left knee up), `grip-up`, `grip-nod`, `wave-left`, `wave-half-left`,
+  `wave-centre`, `wave-half-right`, `wave-right`. Outfits and builds follow the reference stage's dancers, the
+  faces are original.
+- **Wave** (`upper-wave-2` .. `upper-wave2`, left to right): **both hands sweep the same way together** while torso
+  and head stay still. At each side the outer arm leans further, so its hand is lower, and the arm by the head
+  crosses over it; the middle pose is a narrow V, so both hands travel about equally on each step. Palms to
+  the audience, fingers spread. `upperFrame` picks the nearest pose. Do not build the arms by rotating cut-outs
+  in code: tried, it looked wrong.
 - **Prep:** `uv run --with pillow --with numpy python tools/prep-spinbike-frames.py` keys out the blue,
   grades (neutral night dimming + a faint cool rim, no coloured tint: violet made the skin look undead; hi-vis green and orange socks stay bright: the constants
   at the top) and lays the riders out at `BIKE_SPACING`. If spacing or `SPINBIKE_ROW_PAD` changes, change
@@ -471,10 +471,11 @@ reference images sent inline. 429s are common: retry with growing pauses.
    top, lime socks / woman, headphones round the neck, black tank, pink shorts / man, white sleeveless top, grey
    shorts.
 2. Every other frame is an **edit of the base image**: "keep the same people, bikes and pixel positions; change
-   ONLY the pose: ...". This is what keeps the frames registered. For arms, paint flat beige bars over the photo
-   where the arms should go and ask the model to turn each bar into a real arm.
-3. In the `arms-*` photos the riders sit 36 px off centre (`ARM_PHOTO_SHIFT`), so the outer hand fits.
-   New people need new `SHOULDER_HALF` / `ARM_HALF` values.
+   ONLY the pose: ...". This is what keeps the frames registered. A second reference image that already has the
+   wanted hands or arm works better than words. For an in-between, give both neighbouring key frames and ask for
+   the exact halfway frame. Then measure both hands' x in every frame: each must move the same way at every step.
+3. If an outer hand does not fit, have the riders drawn 36 px off centre, then shift the photo back so the bikes
+   sit on `RIDER_X`.
 
 The guides were rendered from the code-drawn riders' pose functions; `overview.png` is a contact sheet.
 

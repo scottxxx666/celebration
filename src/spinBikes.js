@@ -26,7 +26,7 @@ export function lowerFrame(angle) {
 }
 
 // Photo riders' upper-body frame: the head-bang while gripping (`dip` from gripDip), else the wave (`lean` from
-// armLean) at the nearest drawn angle: 'upper-wave0' is straight up, positive steps lean screen-right.
+// armLean) at the nearest drawn pose: 'upper-wave0' is both arms up, positive steps sweep screen-right.
 export function upperFrame(grip, dip, lean) {
   if (grip) return dip >= SPINBIKE_NOD_FRAME_MIN ? 'upper-grip-nod' : 'upper-grip-up';
   const step = Math.round(lean * SPINBIKE_WAVE_STEPS);

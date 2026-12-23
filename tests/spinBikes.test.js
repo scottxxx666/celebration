@@ -404,17 +404,17 @@ test('upperFrame: head down on the beat and up by mid-beat while gripping, whate
 
 const waveStep = lean => Number(upperFrame(false, 0, lean).replace('upper-wave', ''));
 
-test('upperFrame: both arms go right on even hits, left on odd, straight up at rest', () => {
+test('upperFrame: both arms go right on even hits, left on odd, up at rest', () => {
   assert.equal(upperFrame(false, 0, armLean(0, BEAT, BEAT)), 'upper-wave0');
   assert.equal(upperFrame(false, 0, -0.01), 'upper-wave0'); // no '-0'
   for (const [hit, side] of [[-1, -1], [0, 1], [1, -1], [2, 1]]) {
-    assert.equal(waveStep(armLean(hit, BIKE_ARM_HIT_MS, BEAT)), side * SPINBIKE_WAVE_STEPS_MAX); // peaks on the overshoot frame
+    assert.equal(waveStep(armLean(hit, BIKE_ARM_HIT_MS, BEAT)), side * SPINBIKE_WAVE_STEPS_MAX); // the snap reaches the outermost frame
   }
   assert.equal(waveStep(99), SPINBIKE_WAVE_STEPS_MAX); // clamped to a drawn frame
   assert.equal(waveStep(-99), -SPINBIKE_WAVE_STEPS_MAX);
 });
 
-test('upperFrame: the arms ease back one drawn angle at a time', () => {
+test('upperFrame: the arms ease back one drawn pose at a time', () => {
   for (const hit of [0, 1]) {
     let prev = waveStep(armLean(hit, BIKE_ARM_HIT_MS, BEAT));
     for (let t = BIKE_ARM_HIT_MS; t <= BEAT; t++) {
