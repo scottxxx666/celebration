@@ -445,7 +445,7 @@ pick them from the same beat curves the code-drawn riders use.
 
 - **Sources:** `original_images/spinbike/*.jpg` (1248 x 832, pure blue `#0000FF` backdrop): `pedal-1`
   (screen-right knee up), `pedal-3` (screen-left knee up), `grip-up`, `grip-nod`, `wave-centre`,
-  `wave-left`, `wave-right`. Original generic people, not the performers in the reference stage.
+  `wave-left`, `wave-right`, `wave-half-left`, `wave-half-right`. Original generic people, not the performers in the reference stage.
 - **Prep:** `uv run --with pillow --with numpy python tools/prep-spinbike-frames.py` keys out the blue,
   grades (neutral night dimming + a faint cool rim, no coloured tint: violet made the skin look undead; hi-vis green and orange socks stay bright: the constants
   at the top) and lays the riders out at `BIKE_SPACING`. If spacing or `SPINBIKE_ROW_PAD` changes, change
@@ -469,6 +469,8 @@ denies them and aborts) and to report the saved path, then copy the file yoursel
    cannot be keyed cleanly, so the grade adds it.
 2. Every other frame is an **edit of the base image** plus its pose guide: "keep the same people, bikes
    and pixel positions; change ONLY the pose: ...". This is what keeps the frames registered.
+   For the `wave-half-*` in-betweens attach `wave-centre`, the full side wave and the guide, and ask for the
+   exact halfway frame with each hand midway between its two positions.
 
 The guides were rendered from the code-drawn riders' pose functions; `overview.png` is a contact sheet.
 

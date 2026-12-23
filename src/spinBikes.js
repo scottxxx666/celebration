@@ -4,7 +4,7 @@ import {
   BIKE_ARM_HIT_UPPER_DEG, BIKE_ARM_FORWARD_DEG, BIKE_ARM_HAND_DEPTH_SCALE,
   BIKE_ARM_HIT_FRAC, BIKE_ARM_HOLD_FRAC, BIKE_ARM_REST_FRAC, BIKE_ARM_RELAX, BIKE_ARM_OVERSHOOT, BIKE_ARM_SETTLE_FRAC, BIKE_DIP_HIT_MS,
   BIKE_NOD_DROP_PX, BIKE_NOD_HAIR_REST, BIKE_NOD_HAIR_FULL, BIKE_NOD_EYES_HIDE, BIKE_NOD_SQUASH,
-  SPINBIKE_NOD_FRAME_MIN, SPINBIKE_WAVE_FRAME_MIN,
+  SPINBIKE_NOD_FRAME_MIN, SPINBIKE_WAVE_FRAME_MIN, SPINBIKE_WAVE_HALF_MIN,
 } from './config/gameConfig.js';
 
 const TAU = Math.PI * 2;
@@ -28,8 +28,9 @@ export function lowerFrame(angle) {
 // Photo riders' upper-body frame: the head-bang while gripping (`dip` from gripDip), else the wave (`lean` from armLean).
 export function upperFrame(grip, dip, lean) {
   if (grip) return dip >= SPINBIKE_NOD_FRAME_MIN ? 'upper-grip-nod' : 'upper-grip-up';
-  if (Math.abs(lean) <= SPINBIKE_WAVE_FRAME_MIN) return 'upper-wave-centre';
-  return lean > 0 ? 'upper-wave-right' : 'upper-wave-left';
+  const reach = Math.abs(lean);
+  if (reach <= SPINBIKE_WAVE_HALF_MIN) return 'upper-wave-centre';
+  return `upper-wave-${reach > SPINBIKE_WAVE_FRAME_MIN ? '' : 'half-'}${lean > 0 ? 'right' : 'left'}`;
 }
 
 // Knee point of a two-bone leg from hip to foot, bending toward +x (forward) for bend = 1.

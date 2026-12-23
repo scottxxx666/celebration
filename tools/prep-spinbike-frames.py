@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'original_images' / 'spinbike'
 OUT = ROOT / 'public' / 'assets' / 'sprites' / 'spinbike'
 
-UPPER = ['grip-up', 'grip-nod', 'wave-centre', 'wave-left', 'wave-right']
+UPPER = ['grip-up', 'grip-nod', 'wave-centre', 'wave-left', 'wave-right', 'wave-half-left', 'wave-half-right']
 
 # Source pixels (1248 x 832 photos)
 SOURCE_SIZE = (1248, 832)

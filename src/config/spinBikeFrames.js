@@ -6,6 +6,7 @@ import { SPINBIKE_SPRITES } from './gameConfig.js';
 const NAMES = [
   'lower-0', 'lower-1', 'lower-3',
   'upper-grip-up', 'upper-grip-nod', 'upper-wave-centre', 'upper-wave-left', 'upper-wave-right',
+  'upper-wave-half-left', 'upper-wave-half-right',
 ];
 
 export const spinBikeKey = name => `spinbike-${name}`;

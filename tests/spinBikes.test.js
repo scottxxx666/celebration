@@ -409,10 +409,21 @@ test('upperFrame: waves right on even hits, left on odd, centred at rest', () =>
   for (const i of [0, 1]) assert.equal(upperFrame(false, 0, armLean(i, BEAT, BEAT)), 'upper-wave-centre');
 });
 
+test('upperFrame: the arms ease back through the halfway frame, one swing per hit', () => {
+  for (const [hit, side] of [[0, 'right'], [1, 'left']]) {
+    const seen = [];
+    for (let t = BIKE_ARM_HIT_MS; t <= BEAT; t++) { // from the hit pose to the next hit
+      const frame = upperFrame(false, 0, armLean(hit, t, BEAT));
+      if (seen.at(-1) !== frame) seen.push(frame);
+    }
+    assert.deepEqual(seen, [`upper-wave-${side}`, `upper-wave-half-${side}`, 'upper-wave-centre']);
+  }
+});
+
 test('every frame the riders can show is preloaded, exists, and matches the row layout at 2x', { skip: SPINBIKE_FRAMES.length === 0 && 'SPINBIKE_SPRITES is off' }, () => {
   const keys = new Set(SPINBIKE_FRAMES.map(f => f.key));
   for (let a = 0; a < 2 * Math.PI; a += 0.1) assert.ok(keys.has(spinBikeKey(lowerFrame(a))));
-  for (const grip of [true, false]) for (const dip of [0, 1]) for (const lean of [-1, 0, 1]) {
+  for (const grip of [true, false]) for (const dip of [0, 1]) for (const lean of [-1, -0.5, 0, 0.5, 1]) {
     assert.ok(keys.has(spinBikeKey(upperFrame(grip, dip, lean))));
   }
   const heights = new Set();
